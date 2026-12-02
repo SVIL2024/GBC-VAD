@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.pytest_cache/
+
+# Large external assets must never be committed.
+*.pth
+*.pt
+*.npy
+*.npz
+data/
+list/
+VadCLIP*/
+wandb/
+runs/
+logs/
+
+# Local editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

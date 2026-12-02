@@ -1,0 +1,6 @@
+{"host": "dsanet", "dataset": "ucf", "arm": "baseline", "w1": 1.0, "w2": 1.0, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.877, "ap1": 0.3335, "auc2": 0.877, "ap2": 0.3335}
+{"host": "dsanet", "dataset": "ucf", "arm": "dbs", "w1": 0.0, "w2": 1.5, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.8741, "ap1": 0.3084, "auc2": 0.8741, "ap2": 0.3083}
+{"host": "dsanet", "dataset": "ucf", "arm": "dbs_msdg", "w1": 0.0, "w2": 1.5, "tau1": 2.0, "tau2": 2.7183, "alpha": 0.5, "auc1": 0.8741, "ap1": 0.3092, "auc2": 0.8741, "ap2": 0.3091}
+{"host": "dsanet", "dataset": "xd", "arm": "baseline", "w1": 1.0, "w2": 1.0, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.9449, "ap1": 0.8371, "auc2": 0.9449, "ap2": 0.8371}
+{"host": "dsanet", "dataset": "xd", "arm": "dbs", "w1": 0.0, "w2": 1.5, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.9447, "ap1": 0.8366, "auc2": 0.9447, "ap2": 0.8366}
+{"host": "dsanet", "dataset": "xd", "arm": "dbs_msdg", "w1": 0.0, "w2": 1.5, "tau1": 2.0, "tau2": 2.7183, "alpha": 0.5, "auc1": 0.9447, "ap1": 0.8368, "auc2": 0.9447, "ap2": 0.8368}

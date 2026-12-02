@@ -1,0 +1,10 @@
+{"host": "edss", "dataset": "ucf", "arm": "baseline", "w1": 1.0, "w2": 1.0, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.8616, "ap1": 0.2738, "auc2": 0.8371, "ap2": 0.2162}
+{"host": "edss", "dataset": "ucf", "arm": "similarity_only", "w1": 1.0, "w2": 0.0, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.7989, "ap1": 0.2005, "auc2": 0.7861, "ap2": 0.1624}
+{"host": "edss", "dataset": "ucf", "arm": "distance_only", "w1": 0.0, "w2": 1.0, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.8627, "ap1": 0.2748, "auc2": 0.8408, "ap2": 0.2208}
+{"host": "edss", "dataset": "ucf", "arm": "dbs", "w1": 0.0, "w2": 1.5, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.8626, "ap1": 0.2746, "auc2": 0.8408, "ap2": 0.2209}
+{"host": "edss", "dataset": "ucf", "arm": "dbs_msdg", "w1": 0.0, "w2": 1.5, "tau1": 2.0, "tau2": 2.7183, "alpha": 0.5, "auc1": 0.8618, "ap1": 0.2731, "auc2": 0.8399, "ap2": 0.2199}
+{"host": "edss", "dataset": "xd", "arm": "baseline", "w1": 1.0, "w2": 1.0, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.9304, "ap1": 0.7665, "auc2": 0.9446, "ap2": 0.8396}
+{"host": "edss", "dataset": "xd", "arm": "similarity_only", "w1": 1.0, "w2": 0.0, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.8644, "ap1": 0.5815, "auc2": 0.8751, "ap2": 0.5804}
+{"host": "edss", "dataset": "xd", "arm": "distance_only", "w1": 0.0, "w2": 1.0, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.9311, "ap1": 0.7699, "auc2": 0.9451, "ap2": 0.8441}
+{"host": "edss", "dataset": "xd", "arm": "dbs", "w1": 0.0, "w2": 1.5, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.9313, "ap1": 0.7708, "auc2": 0.9448, "ap2": 0.8436}
+{"host": "edss", "dataset": "xd", "arm": "dbs_msdg", "w1": 0.0, "w2": 1.5, "tau1": 2.0, "tau2": 2.7183, "alpha": 0.5, "auc1": 0.9308, "ap1": 0.7682, "auc2": 0.9453, "ap2": 0.845}
