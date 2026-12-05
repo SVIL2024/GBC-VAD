@@ -15,7 +15,7 @@ VadCLIP concatenates two GCN branches before its classifier:
 - `x1`: content-similarity graph (`cos > 0.7`, thresholded and softmax-normalized);
 - `x2`: temporal-distance graph (`exp(-|i-j|/e)`).
 
-Our diagnosis shows that, at inference time, `x1` injects noise while the temporal-distance prior is the useful inductive bias. GBC-VAD therefore applies two calibrations:
+Our diagnosis shows that, at inference time, `x1` behaves as a near-uniform average over the whole video rather than as a content-specific relation, while the temporal-distance prior is the useful inductive bias. GBC-VAD therefore applies two calibrations:
 
 1. **DBS (Distance-Branch Suppression)**  
    `w1 = 0`, `w2 = 1.5`.
@@ -32,7 +32,7 @@ The implementation also retains the negative-control switches used in the manusc
 
 ## Reported results
 
-All numbers are obtained from the official VadCLIP checkpoints. The baseline row exactly reproduces the official numbers (UCF AUC1 `0.8802`, XD AP2 `0.8450`).
+All numbers are obtained from the official VadCLIP checkpoints. The baseline row reproduces the published UCF-Crime AUC1 of 88.02 exactly and the published XD-Violence AP of 84.51 to within 0.01 points (0.8450 here).
 
 | Configuration | UCF-Crime AUC1 | XD-Violence AP2 |
 |---|---:|---:|
@@ -57,7 +57,7 @@ The same inference-time wrapper was applied to two additional detectors that use
 | [DSANet](https://github.com/lessiYin/DSANet) | UCF-Crime | 0.8770 | +0.29 | abstain | 0.8770 | 0.00 |
 | DSANet | XD-Violence | 0.8371 | +0.05 | abstain | 0.8371 | 0.00 |
 
-The sign of the marginal contribution matches the sign of the calibrated effect in all six host-dataset cases. On DSANet the screen abstains, so the host is left at its own baseline instead of losing 0.29 and 0.03 points. The screen does not make a negative host positive; it keeps the calibration from being applied where its premise fails. **Disclosure:** EDSS is unpublished work of the same authors; it is an internal replication, not independent external validation, and its code and checkpoints are not distributed with this release.
+The sign of the marginal contribution matches the sign of the calibrated effect in all six host-dataset cases. On DSANet the screen abstains, so the host is left at its own baseline instead of losing 0.29 and 0.03 points. The screen does not make a negative host positive; it keeps the calibration from being applied where its premise fails. **Disclosure:** EDSS is unpublished work of the same authors; it is an internal replication, not independent external validation. Its implementation is public at https://github.com/SVIL2024/EDSS, and its checkpoints are not distributed with this release.
 
 Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl` and `branch_dsanet.jsonl`, plus `results/screen.json`):
 
@@ -72,7 +72,7 @@ Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl` and `branc
 
 The similarity branch is weak as a standalone scorer in every host. What differs is its marginal contribution inside the fused classifier: negative for VadCLIP and EDSS, positive for DSANet.
 
-The uniform-adjacency control (`results/` scan, reproduced by `gbc.adj_repair` and the `adj4` override) replaces `A_s` by `1/T` with both branches active. The primary metric moves by at most 0.01 points on VadCLIP and EDSS and by 0.08 on DSANet, so the content-similarity graph is numerically a uniform average in every host tested; what differs is whether that average is redundant (concatenation fusion, VadCLIP/EDSS) or load-bearing (summed fusion, DSANet).
+The uniform-adjacency control replaces `A_s` by `1/T` with both branches active (values in `results/screen.json`). The primary metric moves by at most 0.01 points on VadCLIP and EDSS and by 0.08 on DSANet, so in every host tested the graph can be replaced by a uniform average with little change in the metric; what differs is whether that average is redundant (VadCLIP/EDSS) or load-bearing (DSANet). All three hosts concatenate the two branches before a linear layer, so the difference comes from the trained checkpoints, not from the fusion operation. The script that produced the uniform-adjacency values is not part of this release.
 
 Signed weights and kernel variants do not rescue DSANet: `w1 = -0.5 / -1 / -2` gives 0.8734 / 0.8728 / 0.8713, `w1 = 1.5 / 2` gives 0.8765 / 0.8741, and a scan over `tau1 in {0.5..8}` with `alpha = 0.5` never exceeds the 0.8770 baseline. This mechanism account is a hypothesis consistent with the isolation and uniform-adjacency results, not a causal proof.
 
@@ -113,6 +113,13 @@ GBC-VAD/
     branch_sign.py    # signed branch-weight scan
     kernel_scan.py    # distance-kernel scan
     adj_repair.py     # adjacency-repair probe
+  analysis/                   # CPU-only diagnostics (Table 9 and Section 5.7)
+    common.py                 # shared helpers
+    spectral.py               # spectral statistics of the three adjacencies
+    theta_sweep.py            # similarity-threshold sweep
+    category_breakdown.py     # per-category UCF-Crime breakdown
+    screen_test.py            # sign-concordance statistics of the screen
+    out/                      # their outputs, as reported in the manuscript
 ```
 
 ## Prerequisites
@@ -170,7 +177,7 @@ python -m gbc.evaluate --vadclip-root /path/to/VadCLIP-main --device cuda
 
 The script rewrites `results/results.jsonl` and prints a summary. Use `--results-dir` to write elsewhere.
 
-To reproduce the paired bootstrap and mechanism controls reported in the manuscript:
+To reproduce the mechanism controls reported in the manuscript (Table 5) and the paired bootstrap, which is kept in the repository for reviewer request but not reported in the manuscript:
 
 ```bash
 python -m gbc.bootstrap --dataset ucf
@@ -192,13 +199,26 @@ python -m gbc.transfer_eval --host dsanet --host-root /path/to/DSANet --branch-a
 
 The transfer harness needs Python 3.10+ for the EDSS checkpoint loader. Pass `--scan` to reproduce the wider DSANet branch-weight sweep.
 
+The structural and threshold analyses behind Table 9 and Section 5.7 of the manuscript come from the CPU-only scripts in `analysis/`. They add `src/` to the Python path themselves and write to `analysis/out/`:
+
+```bash
+python analysis/spectral.py           --vadclip-root /path/to/VadCLIP-main
+python analysis/theta_sweep.py        --vadclip-root /path/to/VadCLIP-main --adj-only
+python analysis/theta_sweep.py        --vadclip-root /path/to/VadCLIP-main --full --dataset ucf
+python analysis/theta_sweep.py        --vadclip-root /path/to/VadCLIP-main --full --dataset xd
+python analysis/category_breakdown.py --vadclip-root /path/to/VadCLIP-main
+python analysis/screen_test.py
+```
+
+`spectral.py` measures the density, row entropy, far-lag mass, effective rank, Dirichlet energy and top eigenvalue share of the similarity, distance and calibrated adjacencies. `theta_sweep.py` repeats the adjacency statistics over the similarity threshold (`--adj-only`) and evaluates the baseline weighting at each threshold on the full test sets (`--full`). `category_breakdown.py` gives the per-category UCF-Crime AUC and AP. `screen_test.py` computes the sign-concordance statistics of the screen from the committed result files and needs no VadCLIP checkout. Each full test-set evaluation took about five minutes on CPU in our runs. The outputs behind the manuscript numbers are committed in `analysis/out/`.
+
 ### Reproducibility status of the released hosts
 
 | Host | Externally reproducible from this release? | Requirement |
 |---|---|---|
 | VadCLIP | Yes | Official VadCLIP checkout, checkpoints, CLIP features, `list/` files |
 | DSANet | Yes | Public DSANet checkout and its checkpoints |
-| EDSS | **No** | Unpublished in-house work; code and checkpoints are not distributed here |
+| EDSS | **No** | Unpublished in-house work. The implementation is public at https://github.com/SVIL2024/EDSS, but its checkpoints are not distributed with this release |
 
 The EDSS values are reported as internal replication evidence only. The negative-control switches in `gbc.model` can be exercised with:
 
@@ -230,7 +250,7 @@ If you use this code, please cite VadCLIP, on which this release depends:
 }
 ```
 
-The transfer harness builds on an in-house EDSS implementation (unpublished work of the same authors; not distributed with this repository) and on the public [DSANet](https://github.com/lessiYin/DSANet) implementation (Yin et al., AAAI 2026, DOI `10.1609/aaai.v40i14.38191`). Please cite the DSANet paper if you use that host. The EDSS transfer rows are an internal replication check and should not be cited as independent external validation.
+The transfer harness builds on an in-house EDSS implementation (unpublished work of the same authors; implementation public at https://github.com/SVIL2024/EDSS, not bundled with this repository) and on the public [DSANet](https://github.com/lessiYin/DSANet) implementation (Yin et al., AAAI 2026, DOI `10.1609/aaai.v40i14.38191`). Please cite the DSANet paper if you use that host. The EDSS transfer rows are an internal replication check and should not be cited as independent external validation.
 
 ## License
 
