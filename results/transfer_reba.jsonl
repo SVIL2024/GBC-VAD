@@ -1,0 +1,6 @@
+{"host": "reba", "dataset": "ucf", "arm": "baseline", "w1": 1.0, "w2": 1.0, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.8769, "ap1": 0.3092, "auc2": 0.8709, "ap2": 0.2996}
+{"host": "reba", "dataset": "ucf", "arm": "dbs", "w1": 0.0, "w2": 1.5, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.8771, "ap1": 0.3075, "auc2": 0.8711, "ap2": 0.299}
+{"host": "reba", "dataset": "ucf", "arm": "dbs_msdg", "w1": 0.0, "w2": 1.5, "tau1": 2.0, "tau2": 2.7183, "alpha": 0.5, "auc1": 0.8772, "ap1": 0.3074, "auc2": 0.8714, "ap2": 0.3011}
+{"host": "reba", "dataset": "xd", "arm": "baseline", "w1": 1.0, "w2": 1.0, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.9482, "ap1": 0.8429, "auc2": 0.9439, "ap2": 0.8209}
+{"host": "reba", "dataset": "xd", "arm": "dbs", "w1": 0.0, "w2": 1.5, "tau1": 2.7183, "tau2": 2.7183, "alpha": 1.0, "auc1": 0.9482, "ap1": 0.8394, "auc2": 0.9448, "ap2": 0.8265}
+{"host": "reba", "dataset": "xd", "arm": "dbs_msdg", "w1": 0.0, "w2": 1.5, "tau1": 2.0, "tau2": 2.7183, "alpha": 0.5, "auc1": 0.9486, "ap1": 0.8449, "auc2": 0.9452, "ap2": 0.8286}
