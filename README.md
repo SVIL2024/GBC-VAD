@@ -24,7 +24,7 @@ Our diagnosis shows that, at inference time, `x1` behaves as a near-uniform aver
    `A(i,j) = alpha * exp(-|i-j|/tau1) + (1-alpha) * exp(-|i-j|/tau2)`  
    with `tau1 = 2.0`, `tau2 = e`, `alpha = 0.5`.
 
-![Method overview](figures/gbc_main_figure.svg)
+![Method overview](figures/gbc_main_figure.png)
 
 *Main framework figure. Panel (a) follows the released inference path; panel (b) lists the two calibration operations and their exact identity checks.*
 
