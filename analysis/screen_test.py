@@ -70,7 +70,7 @@ def main():
                       "effect": round(effect, 4)})
 
     for host, fname in [("edss", "branch_edss.jsonl"),
-                        ("dsanet", "branch_dsanet.jsonl"),
+                        ("dsanet", "branch_dsanet_official.jsonl"),
                         ("reba", "branch_reba.jsonl")]:
         rows = read_jsonl(common.REPO / "results" / fname)
         rows_ds = {}

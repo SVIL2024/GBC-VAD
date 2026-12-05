@@ -2,7 +2,7 @@
   "_meta": {
     "vadclip_root": "E:/program/referCode/VadCLIP-main",
     "device": "cpu",
-    "timestamp": "2026-12-05T18:05:31",
+    "timestamp": "2026-12-05T19:32:24",
     "command": "python analysis/screen_test.py"
   },
   "cases": [
@@ -66,11 +66,11 @@
       "host": "dsanet",
       "dataset": "ucf",
       "metric": "auc1",
-      "baseline": 0.877,
-      "distance_only": 0.8741,
-      "dbs_msdg": 0.8741,
-      "effect": -0.0029,
-      "delta_screen": 0.0029,
+      "baseline": 0.8944,
+      "distance_only": 0.8912,
+      "dbs_msdg": 0.8913,
+      "effect": -0.0031,
+      "delta_screen": 0.0032,
       "apply": false,
       "predicted_sign": -1,
       "near_zero": false,
@@ -80,15 +80,15 @@
       "host": "dsanet",
       "dataset": "xd",
       "metric": "ap2",
-      "baseline": 0.8371,
-      "distance_only": 0.8366,
-      "dbs_msdg": 0.8368,
-      "effect": -0.0003,
-      "delta_screen": 0.0005,
-      "apply": false,
-      "predicted_sign": -1,
-      "near_zero": true,
-      "sign_agrees": null
+      "baseline": 0.8695,
+      "distance_only": 0.8698,
+      "dbs_msdg": 0.8706,
+      "effect": 0.0011,
+      "delta_screen": -0.0003,
+      "apply": true,
+      "predicted_sign": 1,
+      "near_zero": false,
+      "sign_agrees": true
     },
     {
       "host": "reba",
@@ -121,19 +121,18 @@
   ],
   "concordance": {
     "all_cases": "8/8",
-    "decisive_cases": "5/5",
+    "decisive_cases": "6/6",
     "near_zero_cases": [
       "edss/ucf",
-      "dsanet/xd",
       "reba/ucf"
     ],
     "p_two_sided_all": 0.00781,
-    "p_two_sided_decisive": 0.0625,
+    "p_two_sided_decisive": 0.03125,
     "p_one_sided_all": 0.00391
   },
   "spearman": {
-    "rho": -0.9524,
-    "p": 0.0003
+    "rho": -0.9048,
+    "p": 0.002
   },
   "sensitivity": [
     {
@@ -143,6 +142,7 @@
         "vadclip/xd",
         "edss/ucf",
         "edss/xd",
+        "dsanet/xd",
         "reba/ucf",
         "reba/xd"
       ],
@@ -159,7 +159,7 @@
         "reba/xd"
       ],
       "harmful_applied": 0,
-      "beneficial_missed": 0
+      "beneficial_missed": 1
     },
     {
       "margin": 0.002,
@@ -169,7 +169,7 @@
         "reba/xd"
       ],
       "harmful_applied": 0,
-      "beneficial_missed": 1
+      "beneficial_missed": 2
     },
     {
       "margin": 0.003,
@@ -179,7 +179,7 @@
         "reba/xd"
       ],
       "harmful_applied": 0,
-      "beneficial_missed": 1
+      "beneficial_missed": 2
     }
   ]
 }
