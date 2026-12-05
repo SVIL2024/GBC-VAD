@@ -1,4 +1,4 @@
-"""Formalize the branch-sign screen on the six host-dataset cases.
+"""Formalize the branch-sign screen on the eight host-dataset cases.
 
 Screen statistic: delta = baseline - distance_only on the primary metric
 (positive means the similarity branch helps). Decision: apply the calibration
@@ -8,7 +8,7 @@ test, Spearman rank correlation, and a threshold-sensitivity table.
 
 VadCLIP branch-isolation values are taken from the manuscript Table 7
 (VadCLIP: distance-only 0.8815 AUC1 / 0.8491 AP2); the baseline numbers are
-cross-checked against results/results.jsonl. EDSS/DSANet rows come from the
+cross-checked against results/results.jsonl. EDSS/DSANet/REBA rows come from the
 existing results/branch_*.jsonl files (no new inference).
 
 Usage (from repo root): python analysis/screen_test.py
@@ -70,7 +70,8 @@ def main():
                       "effect": round(effect, 4)})
 
     for host, fname in [("edss", "branch_edss.jsonl"),
-                        ("dsanet", "branch_dsanet.jsonl")]:
+                        ("dsanet", "branch_dsanet.jsonl"),
+                        ("reba", "branch_reba.jsonl")]:
         rows = read_jsonl(common.REPO / "results" / fname)
         rows_ds = {}
         for r in rows:

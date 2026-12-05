@@ -2,7 +2,7 @@
   "_meta": {
     "vadclip_root": "E:/program/referCode/VadCLIP-main",
     "device": "cpu",
-    "timestamp": "2026-12-04T17:15:48",
+    "timestamp": "2026-12-05T18:05:31",
     "command": "python analysis/screen_test.py"
   },
   "cases": [
@@ -89,22 +89,51 @@
       "predicted_sign": -1,
       "near_zero": true,
       "sign_agrees": null
+    },
+    {
+      "host": "reba",
+      "dataset": "ucf",
+      "metric": "auc1",
+      "baseline": 0.8769,
+      "distance_only": 0.8771,
+      "dbs_msdg": 0.8772,
+      "effect": 0.0003,
+      "delta_screen": -0.0002,
+      "apply": true,
+      "predicted_sign": 1,
+      "near_zero": true,
+      "sign_agrees": null
+    },
+    {
+      "host": "reba",
+      "dataset": "xd",
+      "metric": "ap2",
+      "baseline": 0.8209,
+      "distance_only": 0.8262,
+      "dbs_msdg": 0.8286,
+      "effect": 0.0077,
+      "delta_screen": -0.0053,
+      "apply": true,
+      "predicted_sign": 1,
+      "near_zero": false,
+      "sign_agrees": true
     }
   ],
   "concordance": {
-    "all_cases": "6/6",
-    "decisive_cases": "4/4",
+    "all_cases": "8/8",
+    "decisive_cases": "5/5",
     "near_zero_cases": [
       "edss/ucf",
-      "dsanet/xd"
+      "dsanet/xd",
+      "reba/ucf"
     ],
-    "p_two_sided_all": 0.03125,
-    "p_two_sided_decisive": 0.125,
-    "p_one_sided_all": 0.01562
+    "p_two_sided_all": 0.00781,
+    "p_two_sided_decisive": 0.0625,
+    "p_one_sided_all": 0.00391
   },
   "spearman": {
-    "rho": -0.9429,
-    "p": 0.0048
+    "rho": -0.9524,
+    "p": 0.0003
   },
   "sensitivity": [
     {
@@ -113,7 +142,9 @@
         "vadclip/ucf",
         "vadclip/xd",
         "edss/ucf",
-        "edss/xd"
+        "edss/xd",
+        "reba/ucf",
+        "reba/xd"
       ],
       "harmful_applied": 0,
       "beneficial_missed": 0
@@ -124,7 +155,8 @@
         "vadclip/ucf",
         "vadclip/xd",
         "edss/ucf",
-        "edss/xd"
+        "edss/xd",
+        "reba/xd"
       ],
       "harmful_applied": 0,
       "beneficial_missed": 0
@@ -133,7 +165,8 @@
       "margin": 0.002,
       "applied_cases": [
         "vadclip/xd",
-        "edss/xd"
+        "edss/xd",
+        "reba/xd"
       ],
       "harmful_applied": 0,
       "beneficial_missed": 1
@@ -142,7 +175,8 @@
       "margin": 0.003,
       "applied_cases": [
         "vadclip/xd",
-        "edss/xd"
+        "edss/xd",
+        "reba/xd"
       ],
       "harmful_applied": 0,
       "beneficial_missed": 1
