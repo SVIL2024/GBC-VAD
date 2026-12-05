@@ -46,7 +46,7 @@ Machine-readable results are in [`results/results.jsonl`](results/results.jsonl)
 
 ### Cross-model transferability
 
-The same inference-time wrapper was applied to two additional detectors that use the same pre-extracted CLIP features. Because the sign of the effect differs across hosts, the calibration is **screened**: the similarity branch's signed marginal contribution is measured as `baseline - distance_only`, and the calibration is applied only when it is negative. Primary metrics are UCF-Crime AUC1 and XD-Violence AP2.
+The same inference-time wrapper was applied to three additional detectors that use the same pre-extracted CLIP features. Because the sign of the effect differs across hosts, the calibration is **screened**: the similarity branch's signed marginal contribution is measured as `baseline - distance_only`, and the calibration is applied only when it is negative. Primary metrics are UCF-Crime AUC1 and XD-Violence AP2.
 
 | Host model | Dataset | Baseline | Marginal | Decision | Reported | Delta |
 |---|---|---:|---:|---|---:|---:|
@@ -56,10 +56,12 @@ The same inference-time wrapper was applied to two additional detectors that use
 | EDSS (in-house, unpublished) | XD-Violence | 0.8396 | -0.45 | apply | **0.8450** | +0.54 |
 | [DSANet](https://github.com/lessiYin/DSANet) | UCF-Crime | 0.8770 | +0.29 | abstain | 0.8770 | 0.00 |
 | DSANet | XD-Violence | 0.8371 | +0.05 | abstain | 0.8371 | 0.00 |
+| [REBA](https://github.com/ChengxiC/REBA-WSVAD) | UCF-Crime | 0.8769 | -0.02 | apply | **0.8772** | +0.03 |
+| REBA | XD-Violence | 0.8209 | -0.53 | apply | **0.8286** | +0.77 |
 
-The sign of the marginal contribution matches the sign of the calibrated effect in all six host-dataset cases. On DSANet the screen abstains, so the host is left at its own baseline instead of losing 0.29 and 0.03 points. The screen does not make a negative host positive; it keeps the calibration from being applied where its premise fails. **Disclosure:** EDSS is unpublished work of the same authors; it is an internal replication, not independent external validation. Its implementation is public at https://github.com/SVIL2024/EDSS, and its checkpoints are not distributed with this release.
+The sign of the marginal contribution matches the sign of the calibrated effect in all eight host-dataset cases. On DSANet the screen abstains, so the host is left at its own baseline instead of losing 0.29 and 0.03 points; on REBA it applies and raises UCF-Crime AUC1 by 0.03 points and XD-Violence AP2 by 0.77 points. The screen does not make a negative host positive; it keeps the calibration from being applied where its premise fails. **Disclosure:** EDSS is unpublished work of the same authors; it is an internal replication, not independent external validation. Its implementation is public at https://github.com/SVIL2024/EDSS, and its checkpoints are not distributed with this release.
 
-Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl` and `branch_dsanet.jsonl`, plus `results/screen.json`):
+Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl`, `branch_dsanet.jsonl` and `branch_reba.jsonl`, plus `results/screen.json`):
 
 | Host | Dataset | Baseline | Similarity only | Distance only |
 |---|---|---:|---:|---:|
@@ -69,10 +71,12 @@ Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl` and `branc
 | EDSS | XD AP2 | 0.8396 | 0.5804 | **0.8441** |
 | DSANet | UCF AUC1 | **0.8770** | 0.3063 | 0.8741 |
 | DSANet | XD AP2 | **0.8371** | 0.5863 | 0.8366 |
+| REBA | UCF AUC1 | 0.8769 | 0.7970 | **0.8771** |
+| REBA | XD AP2 | 0.8209 | 0.6584 | **0.8262** |
 
-The similarity branch is weak as a standalone scorer in every host. What differs is its marginal contribution inside the fused classifier: negative for VadCLIP and EDSS, positive for DSANet.
+The similarity branch is weak as a standalone scorer in every host. What differs is its marginal contribution inside the fused classifier: negative for VadCLIP, EDSS and REBA, positive for DSANet.
 
-The uniform-adjacency control replaces `A_s` by `1/T` with both branches active (values in `results/screen.json`). The primary metric moves by at most 0.01 points on VadCLIP and EDSS and by 0.08 on DSANet, so in every host tested the graph can be replaced by a uniform average with little change in the metric; what differs is whether that average is redundant (VadCLIP/EDSS) or load-bearing (DSANet). All three hosts concatenate the two branches before a linear layer, so the difference comes from the trained checkpoints, not from the fusion operation. The script that produced the uniform-adjacency values is not part of this release.
+The uniform-adjacency control replaces `A_s` by `1/T` with both branches active (values in `results/screen.json`). The primary metric moves by at most 0.01 points on VadCLIP and EDSS and by 0.08 on DSANet, so in every host tested the graph can be replaced by a uniform average with little change in the metric; what differs is whether that average is redundant (VadCLIP/EDSS) or load-bearing (DSANet). All four hosts concatenate the two branches before a linear layer, so the difference comes from the trained checkpoints, not from the fusion operation. The script that produced the uniform-adjacency values is not part of this release.
 
 Signed weights and kernel variants do not rescue DSANet: `w1 = -0.5 / -1 / -2` gives 0.8734 / 0.8728 / 0.8713, `w1 = 1.5 / 2` gives 0.8765 / 0.8741, and a scan over `tau1 in {0.5..8}` with `alpha = 0.5` never exceeds the 0.8770 baseline. This mechanism account is a hypothesis consistent with the isolation and uniform-adjacency results, not a causal proof.
 
@@ -100,6 +104,9 @@ GBC-VAD/
     branch_sign_dsanet.jsonl   # signed similarity-branch weight scan
     kernel_dsanet.jsonl        # distance-kernel scan
     adj_repair_dsanet.jsonl    # adjacency-repair (adj_temp) scan
+    transfer_reba.jsonl        # REBA transfer check
+    transfer_reba_scan.jsonl   # wider REBA branch-weight scan
+    branch_reba.jsonl          # REBA branch isolation
     screen.json                # consolidated screen table
   src/gbc/
     __init__.py
@@ -108,7 +115,7 @@ GBC-VAD/
     evaluate.py       # VadCLIP three-arm reproduction entry point
     bootstrap.py      # video-level paired bootstrap entry point
     controls.py       # mechanism-control entry point
-    transfer_eval.py  # transferability harness for EDSS / DSANet
+    transfer_eval.py  # transferability harness for EDSS / DSANet / REBA
     branch_sign.py    # signed branch-weight scan
     kernel_scan.py    # distance-kernel scan
     adj_repair.py     # adjacency-repair probe
@@ -187,16 +194,18 @@ python -m gbc.controls  --dataset xd
 
 These write `results/bootstrap_*.json` and `results/controls_*.jsonl`. The bootstrap uses whole-video paired resampling; the controls are inference-time diagnostic arms only.
 
-To run the cross-model transfer check, prepare an EDSS and/or DSANet checkout with checkpoints and `list/` files, then run:
+To run the cross-model transfer check, prepare an EDSS, DSANet and/or REBA checkout with checkpoints and `list/` files, then run:
 
 ```bash
 python -m gbc.transfer_eval --host edss --host-root /path/to/EDSS
 python -m gbc.transfer_eval --host dsanet --host-root /path/to/DSANet
 python -m gbc.transfer_eval --host edss --host-root /path/to/EDSS --branch-ablation --out results/branch_edss.jsonl
 python -m gbc.transfer_eval --host dsanet --host-root /path/to/DSANet --branch-ablation --out results/branch_dsanet.jsonl
+python -m gbc.transfer_eval --host reba --host-root /path/to/REBA-WSVAD
+python -m gbc.transfer_eval --host reba --host-root /path/to/REBA-WSVAD --branch-ablation --out results/branch_reba.jsonl
 ```
 
-The transfer harness needs Python 3.10+ for the EDSS checkpoint loader. Pass `--scan` to reproduce the wider DSANet branch-weight sweep.
+The transfer harness needs Python 3.10+ for the EDSS checkpoint loader. Pass `--scan` to reproduce the wider DSANet or REBA branch-weight sweep.
 
 The structural and threshold analyses behind Table 9 and Section 5.7 of the manuscript come from the CPU-only scripts in `analysis/`. They add `src/` to the Python path themselves and write to `analysis/out/`:
 
@@ -217,6 +226,7 @@ python analysis/screen_test.py
 |---|---|---|
 | VadCLIP | Yes | Official VadCLIP checkout, checkpoints, CLIP features, `list/` files |
 | DSANet | Yes | Public DSANet checkout and its checkpoints |
+| REBA | Yes | Public REBA-WSVAD checkout and its checkpoints |
 | EDSS | **No** | Unpublished in-house work. The implementation is public at https://github.com/SVIL2024/EDSS, but its checkpoints are not distributed with this release |
 
 The EDSS values are reported as internal replication evidence only. The negative-control switches in `gbc.model` can be exercised with:
@@ -229,7 +239,7 @@ python -m gbc.model --dataset ucf --rho 0 0.2 0.5 1.0 --mode gate
 
 - This is a **diagnostic, training-free** method. It does not claim a new backbone or a learned module.
 - The calibration constants (`w1=0`, `w2=1.5`, `tau1=2.0`, `tau2=e`, `alpha=0.5`) were selected through diagnostic analysis on the public benchmarks. For an unbiased evaluation protocol, select them on a held-out validation split and evaluate the test set once.
-- The transfer check covers VadCLIP, EDSS, and DSANet only. GBC helps the first two; on DSANet the screen abstains and the host is left unchanged. It should be read as a calibration of the VadCLIP/EDSS-style dual-GCN path with an explicit applicability test, not as a universal plug-in.
+- The transfer check covers VadCLIP, EDSS, DSANet and REBA. GBC helps VadCLIP, EDSS and REBA; on DSANet the screen abstains and the host is left unchanged. It should be read as a calibration of the VadCLIP/EDSS-style dual-GCN path with an explicit applicability test, not as a universal plug-in.
 - Only the code is released. Dataset features, checkpoints, and third-party model code remain external inputs and are governed by their original providers.
 
 ## Attribution
@@ -249,7 +259,7 @@ If you use this code, please cite VadCLIP, on which this release depends:
 }
 ```
 
-The transfer harness builds on an in-house EDSS implementation (unpublished work of the same authors; implementation public at https://github.com/SVIL2024/EDSS, not bundled with this repository) and on the public [DSANet](https://github.com/lessiYin/DSANet) implementation (Yin et al., AAAI 2026, DOI `10.1609/aaai.v40i14.38191`). Please cite the DSANet paper if you use that host. The EDSS transfer rows are an internal replication check and should not be cited as independent external validation.
+The transfer harness builds on an in-house EDSS implementation (unpublished work of the same authors; implementation public at https://github.com/SVIL2024/EDSS, not bundled with this repository), the public [DSANet](https://github.com/lessiYin/DSANet) implementation (Yin et al., AAAI 2026, DOI `10.1609/aaai.v40i14.38191`), and the public [REBA-WSVAD](https://github.com/ChengxiC/REBA-WSVAD) implementation (Chu et al., CVPR Findings 2026, DOI `10.1109/cvprf71909.2026.00795`). Please cite the DSANet and REBA papers if you use those hosts. The EDSS transfer rows are an internal replication check and should not be cited as independent external validation.
 
 ## License
 
