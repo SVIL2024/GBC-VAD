@@ -1,0 +1,35 @@
+{
+  "dataset": "xd",
+  "primary": "ap2",
+  "n_videos": 800,
+  "bootstrap": 1000,
+  "seed": 2024,
+  "comparisons": {
+    "dbs": {
+      "point_delta": 0.004120434488237401,
+      "ci95": [
+        0.002549193449990922,
+        0.006105939941578334
+      ],
+      "positive_fraction": 1.0,
+      "per_video": {
+        "n_evaluable": 475,
+        "improved_fraction": 0.47368421052631576,
+        "median_delta": 0.0
+      }
+    },
+    "dbs_msdg": {
+      "point_delta": 0.0057550927795012585,
+      "ci95": [
+        0.0040099007299186805,
+        0.0076267418680827535
+      ],
+      "positive_fraction": 1.0,
+      "per_video": {
+        "n_evaluable": 475,
+        "improved_fraction": 0.5852631578947368,
+        "median_delta": 0.000534521251866038
+      }
+    }
+  }
+}

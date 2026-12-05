@@ -1,0 +1,20 @@
+[baseline] global auc1=0.8802 (ref 0.8802) ap1=0.3356 (280s)
+[dbs] global auc1=0.8816 (ref 0.8816) ap1=0.3292 (279s)
+[dbs_msdg] global auc1=0.8816 (ref 0.8816) ap1=0.3261 (282s)
+
+category          n     AUC      AP    dDBS   dMSDG
+RoadAccidents    23  0.9457  0.5169  0.0018  0.0032
+Shooting         23  0.9537  0.7933 -0.0016 -0.0009
+Explosion        21  0.9666  0.8384 -0.0012 -0.0021
+Shoplifting      21  0.9408  0.7547 -0.0004 -0.0011
+Burglary         13  0.9856  0.8638 -0.0015 -0.0015
+Arson             9  0.9347  0.6687 -0.0062 -0.0045
+Arrest            5  0.9441  0.6466  0.0015  0.0016
+Fighting          5  0.9913  0.8349  0.0002 -0.0003
+Robbery           5  0.9542  0.6055 -0.0026 -0.0023
+Stealing          5  0.9845  0.7407 -0.0006 -0.0012
+Vandalism         5  0.9935  0.7471 -0.0020 -0.0020
+Assault           3  0.9801  0.7438  0.0009  0.0002
+Abuse             2  0.9943  0.7274 -0.0008 -0.0007
+
+wrote E:\program\python\paper\GBC-VAD\analysis\out\category_ucf.json

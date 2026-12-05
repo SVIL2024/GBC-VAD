@@ -1,0 +1,5 @@
+[full] theta=0.70 auc1=0.8802 ap1=0.3356 auc2=0.8569 ap2=0.2650 (273s, 0.94s/video)
+[full] theta=0.60 auc1=0.8802 ap1=0.3357 auc2=0.8569 ap2=0.2650 (271s, 0.94s/video)
+[full] theta=0.80 auc1=0.8802 ap1=0.3356 auc2=0.8569 ap2=0.2650 (274s, 0.94s/video)
+[full] theta=0.90 auc1=0.8802 ap1=0.3359 auc2=0.8569 ap2=0.2649 (186s, 0.64s/video)
+wrote E:\program\python\paper\GBC-VAD\analysis\out\theta_sweep_ucf.jsonl

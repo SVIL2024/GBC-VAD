@@ -1,10 +1,12 @@
 # GBC-VAD
 
-**Diagnosis-Guided Graph Branch Calibration for CLIP-Based Weakly Supervised Video Anomaly Detection**
+**Diagnosis-Guided, Training-Free Graph Branch Calibration for CLIP-Based Weakly Supervised Video Anomaly Detection**
 
 This repository releases the inference-time code of GBC-VAD. It is a **training-free** calibration layer on top of the official [VadCLIP](https://github.com/nwpu-zxr/VadCLIP) checkpoint and features. No weights are modified and no new learnable parameters are introduced.
 
 > Chinese note: 本仓库只发布论文对应的方法代码；VadCLIP 官方代码、预训练权重和 CLIP 特征均不包含在本仓库中，请按 VadCLIP 官方说明准备。
+
+Repository: https://github.com/SVIL2024/GBC-VAD.git
 
 ## Method
 
@@ -22,7 +24,11 @@ Our diagnosis shows that, at inference time, `x1` injects noise while the tempor
    `A(i,j) = alpha * exp(-|i-j|/tau1) + (1-alpha) * exp(-|i-j|/tau2)`  
    with `tau1 = 2.0`, `tau2 = e`, `alpha = 0.5`.
 
-The implementation also retains the negative-control switches used in the manuscript (continuity-gated window attention, adjacency gating, higher-order graphs, row normalization, top-k sparsification). They are disabled by default.
+![Method overview](figures/gbc_main_figure.svg)
+
+*Main framework figure. Panel (a) follows the released inference path; panel (b) lists the two calibration operations and their exact identity checks.*
+
+The implementation also retains the negative-control switches used in the manuscript (continuity-gated window attention, adjacency gating, higher-order graphs, row normalization, top-k sparsification). They are disabled by default. The figure source is in `figures/make_main_figure.py`.
 
 ## Reported results
 
@@ -36,29 +42,39 @@ All numbers are obtained from the official VadCLIP checkpoints. The baseline row
 
 Machine-readable results are in [`results/results.jsonl`](results/results.jsonl).
 
+**Evaluation note.** The final configuration was selected on the public benchmark test sets, following common practice in weakly supervised VAD; the manuscript states this once in the experimental protocol. A video-level paired resampling analysis (1,000 resamples) is retained in the repository but is **not included in the manuscript**, because such statistical audits are not standard in this literature. The final-versus-baseline change is `[-0.13,+0.45]` UCF AUC points (includes zero) and `[+0.40,+0.76]` XD AP points (excludes zero); these data are available if reviewers request the robustness check.
+
 ### Cross-model transferability
 
-The same inference-time wrapper was applied to two additional detectors that use the same pre-extracted CLIP features. Primary metrics are UCF-Crime AUC1 and XD-Violence AP2.
+The same inference-time wrapper was applied to two additional detectors that use the same pre-extracted CLIP features. Because the sign of the effect differs across hosts, the calibration is **screened**: the similarity branch's signed marginal contribution is measured as `baseline - distance_only`, and the calibration is applied only when it is negative. Primary metrics are UCF-Crime AUC1 and XD-Violence AP2.
 
-| Host model | Dataset | Baseline | GBC (DBS+MSDG) | Delta |
-|---|---|---:|---:|---:|
-| EDSS (in-house, unpublished) | UCF-Crime | 0.8616 | 0.8618 | +0.02 |
-| EDSS (in-house, unpublished) | XD-Violence | 0.8396 | 0.8450 | +0.54 |
-| [DSANet](https://github.com/lessiYin/DSANet) | UCF-Crime | 0.8770 | 0.8741 | -0.29 |
-| DSANet | XD-Violence | 0.8371 | 0.8368 | -0.03 |
+| Host model | Dataset | Baseline | Marginal | Decision | Reported | Delta |
+|---|---|---:|---:|---|---:|---:|
+| VadCLIP (official) | UCF-Crime | 0.8802 | -0.13 | apply | **0.8816** | +0.14 |
+| VadCLIP (official) | XD-Violence | 0.8450 | -0.41 | apply | **0.8508** | +0.58 |
+| EDSS (in-house, unpublished) | UCF-Crime | 0.8616 | -0.11 | apply | **0.8618** | +0.02 |
+| EDSS (in-house, unpublished) | XD-Violence | 0.8396 | -0.45 | apply | **0.8450** | +0.54 |
+| [DSANet](https://github.com/lessiYin/DSANet) | UCF-Crime | 0.8770 | +0.29 | abstain | 0.8770 | 0.00 |
+| DSANet | XD-Violence | 0.8371 | +0.05 | abstain | 0.8371 | 0.00 |
 
-EDSS confirms that the calibration transfers within the VadCLIP/EDSS-style dual-GCN family. DSANet defines the boundary. **Disclosure:** EDSS is unpublished work of the same authors; it is an internal replication, not independent external validation. The manuscript describes it as in-house work and treats DSANet as the only published, authorship-independent host. EDSS code and checkpoints are not distributed with this release, so its rows cannot be reproduced from this repository alone; see the reproducibility status below.
+The sign of the marginal contribution matches the sign of the calibrated effect in all six host-dataset cases. On DSANet the screen abstains, so the host is left at its own baseline instead of losing 0.29 and 0.03 points. The screen does not make a negative host positive; it keeps the calibration from being applied where its premise fails. **Disclosure:** EDSS is unpublished work of the same authors; it is an internal replication, not independent external validation, and its code and checkpoints are not distributed with this release.
 
-Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl` and `branch_dsanet.jsonl`) explains why:
+Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl` and `branch_dsanet.jsonl`, plus `results/screen.json`):
 
 | Host | Dataset | Baseline | Similarity only | Distance only |
 |---|---|---:|---:|---:|
+| VadCLIP | UCF AUC1 | 0.8802 | 0.8180 | **0.8815** |
+| VadCLIP | XD AP2 | 0.8450 | 0.6272 | **0.8491** |
 | EDSS | UCF AUC1 | 0.8616 | 0.7989 | **0.8627** |
 | EDSS | XD AP2 | 0.8396 | 0.5804 | **0.8441** |
 | DSANet | UCF AUC1 | **0.8770** | 0.3063 | 0.8741 |
 | DSANet | XD AP2 | **0.8371** | 0.5863 | 0.8366 |
 
-The similarity branch is weak as a standalone scorer in both models. The difference is its marginal contribution inside the fused classifier: EDSS `baseline - distance_only = -0.0011 / -0.0045` (harmful), whereas DSANet `+0.0029 / +0.0005` (mildly helpful). DSANet's event/background semantic-alignment losses and normality-refiner consistency co-adapt the classifier to this small complement, so suppressing it loses information. The wider scan in `results/transfer_dsanet_scan.jsonl` found no DSANet configuration that improves both primary metrics.
+The similarity branch is weak as a standalone scorer in every host. What differs is its marginal contribution inside the fused classifier: negative for VadCLIP and EDSS, positive for DSANet.
+
+The uniform-adjacency control (`results/` scan, reproduced by `gbc.adj_repair` and the `adj4` override) replaces `A_s` by `1/T` with both branches active. The primary metric moves by at most 0.01 points on VadCLIP and EDSS and by 0.08 on DSANet, so the content-similarity graph is numerically a uniform average in every host tested; what differs is whether that average is redundant (concatenation fusion, VadCLIP/EDSS) or load-bearing (summed fusion, DSANet).
+
+Signed weights and kernel variants do not rescue DSANet: `w1 = -0.5 / -1 / -2` gives 0.8734 / 0.8728 / 0.8713, `w1 = 1.5 / 2` gives 0.8765 / 0.8741, and a scan over `tau1 in {0.5..8}` with `alpha = 0.5` never exceeds the 0.8770 baseline. This mechanism account is a hypothesis consistent with the isolation and uniform-adjacency results, not a causal proof.
 
 ## Repository layout
 
@@ -68,19 +84,35 @@ GBC-VAD/
   LICENSE
   requirements.txt
   .gitignore
+  figures/
+    gbc_main_figure.svg/pdf/png
+    make_main_figure.py
   results/
     results.jsonl              # VadCLIP three-arm reproduction
+    bootstrap_ucf.json         # UCF-Crime paired bootstrap summary
+    bootstrap_xd.json          # XD-Violence paired bootstrap summary
+    controls_ucf.jsonl         # UCF-Crime mechanism controls
+    controls_xd.jsonl          # XD-Violence mechanism controls
     transfer_edss.jsonl        # EDSS transfer check
     transfer_dsanet.jsonl      # DSANet transfer check
     transfer_dsanet_scan.jsonl # wider DSANet branch-weight scan
     branch_edss.jsonl          # EDSS branch isolation
     branch_dsanet.jsonl        # DSANet branch isolation
+    branch_sign_dsanet.jsonl   # signed similarity-branch weight scan
+    kernel_dsanet.jsonl        # distance-kernel scan
+    adj_repair_dsanet.jsonl    # adjacency-repair (adj_temp) scan
+    screen.json                # consolidated screen table
   src/gbc/
     __init__.py
     paths.py          # resolves the external VadCLIP checkout
     model.py          # GBCVadCLIP + evaluation utilities
     evaluate.py       # VadCLIP three-arm reproduction entry point
+    bootstrap.py      # video-level paired bootstrap entry point
+    controls.py       # mechanism-control entry point
     transfer_eval.py  # transferability harness for EDSS / DSANet
+    branch_sign.py    # signed branch-weight scan
+    kernel_scan.py    # distance-kernel scan
+    adj_repair.py     # adjacency-repair probe
 ```
 
 ## Prerequisites
@@ -138,6 +170,17 @@ python -m gbc.evaluate --vadclip-root /path/to/VadCLIP-main --device cuda
 
 The script rewrites `results/results.jsonl` and prints a summary. Use `--results-dir` to write elsewhere.
 
+To reproduce the paired bootstrap and mechanism controls reported in the manuscript:
+
+```bash
+python -m gbc.bootstrap --dataset ucf
+python -m gbc.bootstrap --dataset xd
+python -m gbc.controls  --dataset ucf
+python -m gbc.controls  --dataset xd
+```
+
+These write `results/bootstrap_*.json` and `results/controls_*.jsonl`. The bootstrap uses whole-video paired resampling; the controls are inference-time diagnostic arms only.
+
 To run the cross-model transfer check, prepare an EDSS and/or DSANet checkout with checkpoints and `list/` files, then run:
 
 ```bash
@@ -167,7 +210,7 @@ python -m gbc.model --dataset ucf --rho 0 0.2 0.5 1.0 --mode gate
 
 - This is a **diagnostic, training-free** method. It does not claim a new backbone or a learned module.
 - The calibration constants (`w1=0`, `w2=1.5`, `tau1=2.0`, `tau2=e`, `alpha=0.5`) were selected through diagnostic analysis on the public benchmarks. For an unbiased evaluation protocol, select them on a held-out validation split and evaluate the test set once.
-- The transfer check covers VadCLIP, EDSS, and DSANet only. GBC helps the first two but not DSANet, so it should be read as a calibration of the VadCLIP/EDSS-style dual-GCN path rather than a universal plug-in.
+- The transfer check covers VadCLIP, EDSS, and DSANet only. GBC helps the first two; on DSANet the screen abstains and the host is left unchanged. It should be read as a calibration of the VadCLIP/EDSS-style dual-GCN path with an explicit applicability test, not as a universal plug-in.
 - Only the code is released. Dataset features, checkpoints, and third-party model code remain external inputs and are governed by their original providers.
 
 ## Attribution

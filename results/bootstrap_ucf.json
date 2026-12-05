@@ -1,0 +1,35 @@
+{
+  "dataset": "ucf",
+  "primary": "auc1",
+  "n_videos": 290,
+  "bootstrap": 1000,
+  "seed": 2024,
+  "comparisons": {
+    "dbs": {
+      "point_delta": 0.0013850657878660133,
+      "ci95": [
+        -0.0007879893336757537,
+        0.003918554597621592
+      ],
+      "positive_fraction": 0.877,
+      "per_video": {
+        "n_evaluable": 140,
+        "improved_fraction": 0.4357142857142857,
+        "median_delta": 0.0
+      }
+    },
+    "dbs_msdg": {
+      "point_delta": 0.0013555598037567895,
+      "ci95": [
+        -0.0012805933172446936,
+        0.0044546613347267085
+      ],
+      "positive_fraction": 0.835,
+      "per_video": {
+        "n_evaluable": 140,
+        "improved_fraction": 0.45,
+        "median_delta": 0.0
+      }
+    }
+  }
+}

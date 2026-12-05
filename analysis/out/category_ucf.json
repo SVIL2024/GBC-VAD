@@ -1,0 +1,334 @@
+{
+  "_meta": {
+    "vadclip_root": "E:/program/referCode/VadCLIP-main",
+    "device": "cpu",
+    "timestamp": "2026-12-04T17:17:43",
+    "command": "python analysis/category_breakdown.py"
+  },
+  "max_videos": null,
+  "arms": {
+    "baseline": {
+      "metrics": {
+        "auc1": 0.8802,
+        "ap1": 0.3356,
+        "auc2": 0.8569,
+        "ap2": 0.265
+      },
+      "global_auc": 0.8802,
+      "global_ap": 0.3356,
+      "n_videos": 290,
+      "categories": {
+        "Abuse": {
+          "auc": 0.9943,
+          "ap": 0.7274,
+          "n_videos": 2,
+          "n_frames": 2944
+        },
+        "Arrest": {
+          "auc": 0.9441,
+          "ap": 0.6466,
+          "n_videos": 5,
+          "n_frames": 33584
+        },
+        "Arson": {
+          "auc": 0.9347,
+          "ap": 0.6687,
+          "n_videos": 9,
+          "n_frames": 27824
+        },
+        "Assault": {
+          "auc": 0.9801,
+          "ap": 0.7438,
+          "n_videos": 3,
+          "n_frames": 26560
+        },
+        "Burglary": {
+          "auc": 0.9856,
+          "ap": 0.8638,
+          "n_videos": 13,
+          "n_frames": 76464
+        },
+        "Explosion": {
+          "auc": 0.9666,
+          "ap": 0.8384,
+          "n_videos": 21,
+          "n_frames": 64832
+        },
+        "Fighting": {
+          "auc": 0.9913,
+          "ap": 0.8349,
+          "n_videos": 5,
+          "n_frames": 12240
+        },
+        "RoadAccidents": {
+          "auc": 0.9457,
+          "ap": 0.5169,
+          "n_videos": 23,
+          "n_frames": 26368
+        },
+        "Robbery": {
+          "auc": 0.9542,
+          "ap": 0.6055,
+          "n_videos": 5,
+          "n_frames": 8304
+        },
+        "Shooting": {
+          "auc": 0.9537,
+          "ap": 0.7933,
+          "n_videos": 23,
+          "n_frames": 76080
+        },
+        "Shoplifting": {
+          "auc": 0.9408,
+          "ap": 0.7547,
+          "n_videos": 21,
+          "n_frames": 75984
+        },
+        "Stealing": {
+          "auc": 0.9845,
+          "ap": 0.7407,
+          "n_videos": 5,
+          "n_frames": 19760
+        },
+        "Vandalism": {
+          "auc": 0.9935,
+          "ap": 0.7471,
+          "n_videos": 5,
+          "n_frames": 11040
+        }
+      },
+      "seconds": 280.2
+    },
+    "dbs": {
+      "metrics": {
+        "auc1": 0.8816,
+        "ap1": 0.3292,
+        "auc2": 0.8587,
+        "ap2": 0.2682
+      },
+      "global_auc": 0.8816,
+      "global_ap": 0.3292,
+      "n_videos": 290,
+      "categories": {
+        "Abuse": {
+          "auc": 0.9935,
+          "ap": 0.7507,
+          "n_videos": 2,
+          "n_frames": 2944
+        },
+        "Arrest": {
+          "auc": 0.9456,
+          "ap": 0.6683,
+          "n_videos": 5,
+          "n_frames": 33584
+        },
+        "Arson": {
+          "auc": 0.9285,
+          "ap": 0.6689,
+          "n_videos": 9,
+          "n_frames": 27824
+        },
+        "Assault": {
+          "auc": 0.981,
+          "ap": 0.7914,
+          "n_videos": 3,
+          "n_frames": 26560
+        },
+        "Burglary": {
+          "auc": 0.9841,
+          "ap": 0.859,
+          "n_videos": 13,
+          "n_frames": 76464
+        },
+        "Explosion": {
+          "auc": 0.9654,
+          "ap": 0.8447,
+          "n_videos": 21,
+          "n_frames": 64832
+        },
+        "Fighting": {
+          "auc": 0.9915,
+          "ap": 0.8651,
+          "n_videos": 5,
+          "n_frames": 12240
+        },
+        "RoadAccidents": {
+          "auc": 0.9475,
+          "ap": 0.5456,
+          "n_videos": 23,
+          "n_frames": 26368
+        },
+        "Robbery": {
+          "auc": 0.9516,
+          "ap": 0.6274,
+          "n_videos": 5,
+          "n_frames": 8304
+        },
+        "Shooting": {
+          "auc": 0.9521,
+          "ap": 0.7981,
+          "n_videos": 23,
+          "n_frames": 76080
+        },
+        "Shoplifting": {
+          "auc": 0.9404,
+          "ap": 0.7726,
+          "n_videos": 21,
+          "n_frames": 75984
+        },
+        "Stealing": {
+          "auc": 0.9839,
+          "ap": 0.7606,
+          "n_videos": 5,
+          "n_frames": 19760
+        },
+        "Vandalism": {
+          "auc": 0.9915,
+          "ap": 0.7219,
+          "n_videos": 5,
+          "n_frames": 11040
+        }
+      },
+      "seconds": 279.0
+    },
+    "dbs_msdg": {
+      "metrics": {
+        "auc1": 0.8816,
+        "ap1": 0.3261,
+        "auc2": 0.8586,
+        "ap2": 0.2669
+      },
+      "global_auc": 0.8816,
+      "global_ap": 0.3261,
+      "n_videos": 290,
+      "categories": {
+        "Abuse": {
+          "auc": 0.9936,
+          "ap": 0.7495,
+          "n_videos": 2,
+          "n_frames": 2944
+        },
+        "Arrest": {
+          "auc": 0.9457,
+          "ap": 0.6727,
+          "n_videos": 5,
+          "n_frames": 33584
+        },
+        "Arson": {
+          "auc": 0.9302,
+          "ap": 0.6701,
+          "n_videos": 9,
+          "n_frames": 27824
+        },
+        "Assault": {
+          "auc": 0.9803,
+          "ap": 0.7956,
+          "n_videos": 3,
+          "n_frames": 26560
+        },
+        "Burglary": {
+          "auc": 0.9841,
+          "ap": 0.8608,
+          "n_videos": 13,
+          "n_frames": 76464
+        },
+        "Explosion": {
+          "auc": 0.9645,
+          "ap": 0.8419,
+          "n_videos": 21,
+          "n_frames": 64832
+        },
+        "Fighting": {
+          "auc": 0.991,
+          "ap": 0.864,
+          "n_videos": 5,
+          "n_frames": 12240
+        },
+        "RoadAccidents": {
+          "auc": 0.9489,
+          "ap": 0.5548,
+          "n_videos": 23,
+          "n_frames": 26368
+        },
+        "Robbery": {
+          "auc": 0.9519,
+          "ap": 0.6269,
+          "n_videos": 5,
+          "n_frames": 8304
+        },
+        "Shooting": {
+          "auc": 0.9528,
+          "ap": 0.8017,
+          "n_videos": 23,
+          "n_frames": 76080
+        },
+        "Shoplifting": {
+          "auc": 0.9397,
+          "ap": 0.7713,
+          "n_videos": 21,
+          "n_frames": 75984
+        },
+        "Stealing": {
+          "auc": 0.9833,
+          "ap": 0.7609,
+          "n_videos": 5,
+          "n_frames": 19760
+        },
+        "Vandalism": {
+          "auc": 0.9915,
+          "ap": 0.721,
+          "n_videos": 5,
+          "n_frames": 11040
+        }
+      },
+      "seconds": 282.0
+    }
+  },
+  "delta": {
+    "baseline": {
+      "Abuse": 0.0,
+      "Arrest": 0.0,
+      "Arson": 0.0,
+      "Assault": 0.0,
+      "Burglary": 0.0,
+      "Explosion": 0.0,
+      "Fighting": 0.0,
+      "RoadAccidents": 0.0,
+      "Robbery": 0.0,
+      "Shooting": 0.0,
+      "Shoplifting": 0.0,
+      "Stealing": 0.0,
+      "Vandalism": 0.0
+    },
+    "dbs": {
+      "Abuse": -0.0008,
+      "Arrest": 0.0015,
+      "Arson": -0.0062,
+      "Assault": 0.0009,
+      "Burglary": -0.0015,
+      "Explosion": -0.0012,
+      "Fighting": 0.0002,
+      "RoadAccidents": 0.0018,
+      "Robbery": -0.0026,
+      "Shooting": -0.0016,
+      "Shoplifting": -0.0004,
+      "Stealing": -0.0006,
+      "Vandalism": -0.002
+    },
+    "dbs_msdg": {
+      "Abuse": -0.0007,
+      "Arrest": 0.0016,
+      "Arson": -0.0045,
+      "Assault": 0.0002,
+      "Burglary": -0.0015,
+      "Explosion": -0.0021,
+      "Fighting": -0.0003,
+      "RoadAccidents": 0.0032,
+      "Robbery": -0.0023,
+      "Shooting": -0.0009,
+      "Shoplifting": -0.0011,
+      "Stealing": -0.0012,
+      "Vandalism": -0.002
+    }
+  }
+}

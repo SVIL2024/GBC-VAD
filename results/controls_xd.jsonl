@@ -1,0 +1,8 @@
+{"dataset": "xd", "arm": "baseline", "control": "none", "temp": 1.0, "bias": 0.0, "auc1": 0.9391, "ap1": 0.8031, "auc2": 0.9468, "ap2": 0.845}
+{"dataset": "xd", "arm": "dbs", "control": "none", "temp": 1.0, "bias": 0.0, "auc1": 0.9394, "ap1": 0.8037, "auc2": 0.9479, "ap2": 0.8492}
+{"dataset": "xd", "arm": "random_distance", "control": "random_distance", "temp": 1.0, "bias": 0.0, "auc1": 0.9156, "ap1": 0.7286, "auc2": 0.9288, "ap2": 0.7912}
+{"dataset": "xd", "arm": "temperature_1.5", "control": "logit", "temp": 1.5, "bias": 0.0, "auc1": 0.9391, "ap1": 0.8031, "auc2": 0.946, "ap2": 0.837}
+{"dataset": "xd", "arm": "bias_+0.2", "control": "logit", "temp": 1.0, "bias": 0.2, "auc1": 0.9391, "ap1": 0.8031, "auc2": 0.9468, "ap2": 0.845}
+{"dataset": "xd", "arm": "bias_-0.2", "control": "logit", "temp": 1.0, "bias": -0.2, "auc1": 0.9391, "ap1": 0.8031, "auc2": 0.9468, "ap2": 0.845}
+{"dataset": "xd", "arm": "w1_0.01", "control": "none", "temp": 1.0, "bias": 0.0, "auc1": 0.9394, "ap1": 0.8037, "auc2": 0.9479, "ap2": 0.8491}
+{"dataset": "xd", "arm": "w1_0.1", "control": "none", "temp": 1.0, "bias": 0.0, "auc1": 0.9394, "ap1": 0.8037, "auc2": 0.9479, "ap2": 0.8489}

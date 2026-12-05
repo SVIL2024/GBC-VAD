@@ -1,0 +1,7 @@
+{"host": "dsanet", "dataset": "ucf", "arm": "stock", "tau1": 2.7183, "alpha": 1.0, "w1": 1.0, "w2": 1.0, "auc1": 0.877, "ap1": 0.3335, "auc2": 0.877, "ap2": 0.3335}
+{"host": "dsanet", "dataset": "ucf", "arm": "tau0.5_a0.5", "tau1": 0.5, "alpha": 0.5, "w1": 1.0, "w2": 1.0, "auc1": 0.8706, "ap1": 0.3304, "auc2": 0.8706, "ap2": 0.3304}
+{"host": "dsanet", "dataset": "ucf", "arm": "tau1_a0.5", "tau1": 1.0, "alpha": 0.5, "w1": 1.0, "w2": 1.0, "auc1": 0.8745, "ap1": 0.3368, "auc2": 0.8745, "ap2": 0.3368}
+{"host": "dsanet", "dataset": "ucf", "arm": "tau2_a0.5", "tau1": 2.0, "alpha": 0.5, "w1": 1.0, "w2": 1.0, "auc1": 0.8768, "ap1": 0.3368, "auc2": 0.8768, "ap2": 0.3368}
+{"host": "dsanet", "dataset": "ucf", "arm": "tau3_a0.5", "tau1": 3.0, "alpha": 0.5, "w1": 1.0, "w2": 1.0, "auc1": 0.877, "ap1": 0.3317, "auc2": 0.877, "ap2": 0.3317}
+{"host": "dsanet", "dataset": "ucf", "arm": "tau5_a0.5", "tau1": 5.0, "alpha": 0.5, "w1": 1.0, "w2": 1.0, "auc1": 0.8759, "ap1": 0.3169, "auc2": 0.8759, "ap2": 0.3197}
+{"host": "dsanet", "dataset": "ucf", "arm": "tau8_a0.5", "tau1": 8.0, "alpha": 0.5, "w1": 1.0, "w2": 1.0, "auc1": 0.8718, "ap1": 0.2926, "auc2": 0.8724, "ap2": 0.3078}

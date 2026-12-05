@@ -1,0 +1,151 @@
+{
+  "_meta": {
+    "vadclip_root": "E:/program/referCode/VadCLIP-main",
+    "device": "cpu",
+    "timestamp": "2026-12-04T17:15:48",
+    "command": "python analysis/screen_test.py"
+  },
+  "cases": [
+    {
+      "host": "vadclip",
+      "dataset": "ucf",
+      "metric": "auc1",
+      "baseline": 0.8802,
+      "distance_only": 0.8815,
+      "dbs_msdg": 0.8816,
+      "effect": 0.0014,
+      "delta_screen": -0.0013,
+      "apply": true,
+      "predicted_sign": 1,
+      "near_zero": false,
+      "sign_agrees": true
+    },
+    {
+      "host": "vadclip",
+      "dataset": "xd",
+      "metric": "ap2",
+      "baseline": 0.845,
+      "distance_only": 0.8491,
+      "dbs_msdg": 0.8508,
+      "effect": 0.0058,
+      "delta_screen": -0.0041,
+      "apply": true,
+      "predicted_sign": 1,
+      "near_zero": false,
+      "sign_agrees": true
+    },
+    {
+      "host": "edss",
+      "dataset": "ucf",
+      "metric": "auc1",
+      "baseline": 0.8616,
+      "distance_only": 0.8627,
+      "dbs_msdg": 0.8618,
+      "effect": 0.0002,
+      "delta_screen": -0.0011,
+      "apply": true,
+      "predicted_sign": 1,
+      "near_zero": true,
+      "sign_agrees": null
+    },
+    {
+      "host": "edss",
+      "dataset": "xd",
+      "metric": "ap2",
+      "baseline": 0.8396,
+      "distance_only": 0.8441,
+      "dbs_msdg": 0.845,
+      "effect": 0.0054,
+      "delta_screen": -0.0045,
+      "apply": true,
+      "predicted_sign": 1,
+      "near_zero": false,
+      "sign_agrees": true
+    },
+    {
+      "host": "dsanet",
+      "dataset": "ucf",
+      "metric": "auc1",
+      "baseline": 0.877,
+      "distance_only": 0.8741,
+      "dbs_msdg": 0.8741,
+      "effect": -0.0029,
+      "delta_screen": 0.0029,
+      "apply": false,
+      "predicted_sign": -1,
+      "near_zero": false,
+      "sign_agrees": true
+    },
+    {
+      "host": "dsanet",
+      "dataset": "xd",
+      "metric": "ap2",
+      "baseline": 0.8371,
+      "distance_only": 0.8366,
+      "dbs_msdg": 0.8368,
+      "effect": -0.0003,
+      "delta_screen": 0.0005,
+      "apply": false,
+      "predicted_sign": -1,
+      "near_zero": true,
+      "sign_agrees": null
+    }
+  ],
+  "concordance": {
+    "all_cases": "6/6",
+    "decisive_cases": "4/4",
+    "near_zero_cases": [
+      "edss/ucf",
+      "dsanet/xd"
+    ],
+    "p_two_sided_all": 0.03125,
+    "p_two_sided_decisive": 0.125,
+    "p_one_sided_all": 0.01562
+  },
+  "spearman": {
+    "rho": -0.9429,
+    "p": 0.0048
+  },
+  "sensitivity": [
+    {
+      "margin": 0.0,
+      "applied_cases": [
+        "vadclip/ucf",
+        "vadclip/xd",
+        "edss/ucf",
+        "edss/xd"
+      ],
+      "harmful_applied": 0,
+      "beneficial_missed": 0
+    },
+    {
+      "margin": 0.001,
+      "applied_cases": [
+        "vadclip/ucf",
+        "vadclip/xd",
+        "edss/ucf",
+        "edss/xd"
+      ],
+      "harmful_applied": 0,
+      "beneficial_missed": 0
+    },
+    {
+      "margin": 0.002,
+      "applied_cases": [
+        "vadclip/xd",
+        "edss/xd"
+      ],
+      "harmful_applied": 0,
+      "beneficial_missed": 1
+    },
+    {
+      "margin": 0.003,
+      "applied_cases": [
+        "vadclip/xd",
+        "edss/xd"
+      ],
+      "harmful_applied": 0,
+      "beneficial_missed": 1
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+[full] xd theta=0.70 auc1=0.9391 ap1=0.8031 auc2=0.9468 ap2=0.8450 (271s, 0.34s/video)
+[full] xd theta=0.90 auc1=0.9391 ap1=0.8031 auc2=0.9468 ap2=0.8451 (272s, 0.34s/video)
+wrote E:\program\python\paper\GBC-VAD\analysis\out\theta_sweep_xd.jsonl

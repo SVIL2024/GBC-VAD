@@ -1,0 +1,8 @@
+{"dataset": "ucf", "arm": "baseline", "control": "none", "temp": 1.0, "bias": 0.0, "auc1": 0.8802, "ap1": 0.3356, "auc2": 0.8569, "ap2": 0.265}
+{"dataset": "ucf", "arm": "dbs", "control": "none", "temp": 1.0, "bias": 0.0, "auc1": 0.8816, "ap1": 0.3292, "auc2": 0.8587, "ap2": 0.2682}
+{"dataset": "ucf", "arm": "random_distance", "control": "random_distance", "temp": 1.0, "bias": 0.0, "auc1": 0.8544, "ap1": 0.2684, "auc2": 0.8394, "ap2": 0.2342}
+{"dataset": "ucf", "arm": "temperature_1.5", "control": "logit", "temp": 1.5, "bias": 0.0, "auc1": 0.8802, "ap1": 0.3355, "auc2": 0.8576, "ap2": 0.2627}
+{"dataset": "ucf", "arm": "bias_+0.2", "control": "logit", "temp": 1.0, "bias": 0.2, "auc1": 0.8802, "ap1": 0.3356, "auc2": 0.8569, "ap2": 0.265}
+{"dataset": "ucf", "arm": "bias_-0.2", "control": "logit", "temp": 1.0, "bias": -0.2, "auc1": 0.8802, "ap1": 0.3355, "auc2": 0.8569, "ap2": 0.265}
+{"dataset": "ucf", "arm": "w1_0.01", "control": "none", "temp": 1.0, "bias": 0.0, "auc1": 0.8816, "ap1": 0.3292, "auc2": 0.8587, "ap2": 0.2682}
+{"dataset": "ucf", "arm": "w1_0.1", "control": "none", "temp": 1.0, "bias": 0.0, "auc1": 0.8815, "ap1": 0.3294, "auc2": 0.8587, "ap2": 0.268}

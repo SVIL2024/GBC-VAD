@@ -1,0 +1,74 @@
+[
+  {
+    "host": "vadclip",
+    "dataset": "ucf",
+    "baseline": 0.8802,
+    "similarity_only": 0.818,
+    "distance_only": 0.8815,
+    "uniform_similarity": 0.8802,
+    "gbc_fixed": 0.8816,
+    "marginal": -0.0013,
+    "decision": "apply",
+    "reported": 0.8816
+  },
+  {
+    "host": "vadclip",
+    "dataset": "xd",
+    "baseline": 0.845,
+    "similarity_only": 0.6272,
+    "distance_only": 0.8491,
+    "uniform_similarity": 0.845,
+    "gbc_fixed": 0.8508,
+    "marginal": -0.0041,
+    "decision": "apply",
+    "reported": 0.8508
+  },
+  {
+    "host": "edss",
+    "dataset": "ucf",
+    "baseline": 0.8616,
+    "similarity_only": 0.7989,
+    "distance_only": 0.8627,
+    "uniform_similarity": 0.8615,
+    "gbc_fixed": 0.8618,
+    "marginal": -0.0011,
+    "decision": "apply",
+    "reported": 0.8618
+  },
+  {
+    "host": "edss",
+    "dataset": "xd",
+    "baseline": 0.8396,
+    "similarity_only": 0.5804,
+    "distance_only": 0.8441,
+    "uniform_similarity": 0.8395,
+    "gbc_fixed": 0.845,
+    "marginal": -0.0045,
+    "decision": "apply",
+    "reported": 0.845
+  },
+  {
+    "host": "dsanet",
+    "dataset": "ucf",
+    "baseline": 0.877,
+    "similarity_only": 0.3063,
+    "distance_only": 0.8741,
+    "uniform_similarity": 0.8778,
+    "gbc_fixed": 0.8741,
+    "marginal": 0.0029,
+    "decision": "abstain",
+    "reported": 0.877
+  },
+  {
+    "host": "dsanet",
+    "dataset": "xd",
+    "baseline": 0.8371,
+    "similarity_only": 0.5863,
+    "distance_only": 0.8366,
+    "uniform_similarity": 0.8371,
+    "gbc_fixed": 0.8366,
+    "marginal": 0.0005,
+    "decision": "abstain",
+    "reported": 0.8371
+  }
+]
