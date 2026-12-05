@@ -8,7 +8,7 @@ branches, and evaluates three arms:
     dbs        : similarity branch off, distance branch x1.5
     dbs_msdg   : dbs + two-scale temporal distance graph
 
-Supported hosts: ``edss`` and ``dsanet``.
+Supported hosts: ``edss``, ``dsanet`` and ``reba``.
 """
 from __future__ import annotations
 
@@ -34,6 +34,14 @@ HOSTS = {
         'class': 'DSANet',
         'ckpt': {'ucf': 'model/ucf_base_s789.pth', 'xd': 'model/xd_base_s789.pth'},
         'score': 'hierarchical',
+    },
+    'reba': {
+        'class': 'MoeClipVAD',
+        'src': '.',
+        'ckpt': {'ucf': 'model/model_ucf.pth', 'xd': 'model/model_xd.pth'},
+        'score': 'softmax',
+        'alpha': {'ucf': 0.2, 'xd': 0.1},
+        'units': ['expert_s1', 'expert_s2', 'expert_s3'],
     },
 }
 
@@ -72,7 +80,7 @@ SCAN_ARMS = [
 
 
 def load_host_model(host_root: Path, host: str):
-    src = host_root / 'src'
+    src = host_root / HOSTS[host].get('src', 'src')
     if not src.is_dir():
         raise FileNotFoundError(f"Missing host src directory: {src}")
     shim = host_root / '_win_shim'
@@ -91,34 +99,39 @@ def load_host_model(host_root: Path, host: str):
 
 def install_gbc(model, device):
     """Install configurable branch weights and distance graph, without weight edits."""
-    orig_gc2, orig_gc4, orig_disadj = model.gc2, model.gc4, model.disAdj
     cfg = dict(plain=True, w1=1.0, w2=1.0,
                tau1=float(np.e), tau2=float(np.e), alpha=1.0)
 
-    def gc2(x, adj):
-        if cfg['plain']:
-            return orig_gc2(x, adj)
-        return cfg['w1'] * orig_gc2(x, adj)
+    def wrap_unit(unit):
+        orig_gc2, orig_gc4, orig_disadj = unit.gc2, unit.gc4, unit.disAdj
 
-    def gc4(x, adj):
-        if cfg['plain']:
-            return orig_gc4(x, adj)
-        return cfg['w2'] * orig_gc4(x, adj)
+        def gc2(x, adj):
+            if cfg['plain']:
+                return orig_gc2(x, adj)
+            return cfg['w1'] * orig_gc2(x, adj)
 
-    def disadj(batch_size, max_seqlen):
-        if cfg['plain'] or cfg['alpha'] == 1.0 and cfg['tau1'] == cfg['tau2']:
-            return orig_disadj(batch_size, max_seqlen)
-        idx = torch.arange(max_seqlen, device=device)
-        dist = (idx[:, None] - idx[None, :]).abs().float()
-        adj = (cfg['alpha'] * torch.exp(-dist / cfg['tau1'])
-               + (1.0 - cfg['alpha']) * torch.exp(-dist / cfg['tau2']))
-        return adj.unsqueeze(0).expand(batch_size, -1, -1)
+        def gc4(x, adj):
+            if cfg['plain']:
+                return orig_gc4(x, adj)
+            return cfg['w2'] * orig_gc4(x, adj)
 
-    # Use object.__setattr__ so PyTorch keeps the original modules registered
-    # in state_dict while instance lookup resolves to the lightweight wrappers.
-    object.__setattr__(model, 'gc2', gc2)
-    object.__setattr__(model, 'gc4', gc4)
-    object.__setattr__(model, 'disAdj', disadj)
+        def disadj(batch_size, max_seqlen):
+            if cfg['plain'] or cfg['alpha'] == 1.0 and cfg['tau1'] == cfg['tau2']:
+                return orig_disadj(batch_size, max_seqlen)
+            idx = torch.arange(max_seqlen, device=device)
+            dist = (idx[:, None] - idx[None, :]).abs().float()
+            adj = (cfg['alpha'] * torch.exp(-dist / cfg['tau1'])
+                   + (1.0 - cfg['alpha']) * torch.exp(-dist / cfg['tau2']))
+            return adj.unsqueeze(0).expand(batch_size, -1, -1)
+
+        # Use object.__setattr__ so PyTorch keeps the original modules registered
+        # in state_dict while instance lookup resolves to the lightweight wrappers.
+        object.__setattr__(unit, 'gc2', gc2)
+        object.__setattr__(unit, 'gc4', gc4)
+        object.__setattr__(unit, 'disAdj', disadj)
+
+    for unit in getattr(model, '_gbc_units', [model]):
+        wrap_unit(unit)
 
     def configure(plain, w1, w2, tau1, tau2, alpha):
         cfg.update(plain=plain, w1=w1, w2=w2,
@@ -223,6 +236,15 @@ def build_model(host, ds, host_root, ckpt, device):
         if isinstance(state, dict) and 'model_state_dict' in state:
             state = state['model_state_dict']
         model.load_state_dict(state)
+    elif host == 'reba':
+        alpha = HOSTS[host]['alpha'][ds]
+        model = cls(*common, alpha, device)
+        state = torch.load(ckpt, map_location='cpu')
+        if isinstance(state, dict) and 'model_state_dict' in state:
+            state = state['model_state_dict']
+        model.load_state_dict(state)
+        units = [getattr(model, n) for n in HOSTS[host]['units']]
+        object.__setattr__(model, '_gbc_units', units)
     else:
         from utils.runner import load_checkpoint
         model = cls(*common, device)
