@@ -2,7 +2,7 @@
   "_meta": {
     "vadclip_root": "E:/program/referCode/VadCLIP-main",
     "device": "cpu",
-    "timestamp": "2026-12-05T19:32:24",
+    "timestamp": "2026-12-05T20:28:04",
     "command": "python analysis/screen_test.py"
   },
   "cases": [
@@ -16,6 +16,7 @@
       "effect": 0.0014,
       "delta_screen": -0.0013,
       "apply": true,
+      "directional": true,
       "predicted_sign": 1,
       "near_zero": false,
       "sign_agrees": true
@@ -30,6 +31,7 @@
       "effect": 0.0058,
       "delta_screen": -0.0041,
       "apply": true,
+      "directional": true,
       "predicted_sign": 1,
       "near_zero": false,
       "sign_agrees": true
@@ -44,6 +46,7 @@
       "effect": 0.0002,
       "delta_screen": -0.0011,
       "apply": true,
+      "directional": true,
       "predicted_sign": 1,
       "near_zero": true,
       "sign_agrees": null
@@ -58,6 +61,7 @@
       "effect": 0.0054,
       "delta_screen": -0.0045,
       "apply": true,
+      "directional": true,
       "predicted_sign": 1,
       "near_zero": false,
       "sign_agrees": true
@@ -72,6 +76,7 @@
       "effect": -0.0031,
       "delta_screen": 0.0032,
       "apply": false,
+      "directional": true,
       "predicted_sign": -1,
       "near_zero": false,
       "sign_agrees": true
@@ -85,10 +90,11 @@
       "dbs_msdg": 0.8706,
       "effect": 0.0011,
       "delta_screen": -0.0003,
-      "apply": true,
-      "predicted_sign": 1,
+      "apply": false,
+      "directional": false,
+      "predicted_sign": 0,
       "near_zero": false,
-      "sign_agrees": true
+      "sign_agrees": null
     },
     {
       "host": "reba",
@@ -99,8 +105,9 @@
       "dbs_msdg": 0.8772,
       "effect": 0.0003,
       "delta_screen": -0.0002,
-      "apply": true,
-      "predicted_sign": 1,
+      "apply": false,
+      "directional": false,
+      "predicted_sign": 0,
       "near_zero": true,
       "sign_agrees": null
     },
@@ -114,21 +121,31 @@
       "effect": 0.0077,
       "delta_screen": -0.0053,
       "apply": true,
+      "directional": true,
       "predicted_sign": 1,
       "near_zero": false,
       "sign_agrees": true
     }
   ],
   "concordance": {
-    "all_cases": "8/8",
-    "decisive_cases": "6/6",
-    "near_zero_cases": [
-      "edss/ucf",
+    "margin": 0.001,
+    "directional_cases": "6/6",
+    "decisive_cases": "5/5",
+    "p_two_sided_directional": 0.03125,
+    "p_two_sided_decisive": 0.0625,
+    "p_one_sided_directional": 0.01562,
+    "sign_rule_all_cases": "8/8",
+    "p_two_sided_sign_rule_all": 0.00781,
+    "sign_rule_informative_cases": "6/6",
+    "p_two_sided_sign_rule_informative": 0.03125,
+    "noise_band_cases": [
+      "dsanet/xd",
       "reba/ucf"
     ],
-    "p_two_sided_all": 0.00781,
-    "p_two_sided_decisive": 0.03125,
-    "p_one_sided_all": 0.00391
+    "near_zero_effect_cases": [
+      "edss/ucf",
+      "reba/ucf"
+    ]
   },
   "spearman": {
     "rho": -0.9048,

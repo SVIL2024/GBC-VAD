@@ -2,7 +2,9 @@
 
 Screen statistic: delta = baseline - distance_only on the primary metric
 (positive means the similarity branch helps). Decision: apply the calibration
-iff delta < 0. We compare that decision with the observed sign of the full
+iff delta < -MARGIN, with MARGIN = 0.001; a marginal contribution smaller in
+magnitude than MARGIN is treated as noise and the host is left unchanged. We
+compare that decision with the observed sign of the full
 GBC effect (dbs_msdg - baseline), report sign concordance, an exact binomial
 test, Spearman rank correlation, and a threshold-sensitivity table.
 
@@ -25,6 +27,11 @@ from scipy.stats import spearmanr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
+
+# Decision margin of the applicability screen: the marginal contribution of the
+# similarity branch must be negative by more than MARGIN to be acted on; inside
+# the noise band the host is left unchanged and no directional call is made.
+MARGIN = 0.001
 
 # Manuscript Table 7 (VadCLIP branch isolation). Provenance: the published
 # VadCLIP arm of the branch-isolation experiment; baseline re-checked below.
@@ -90,18 +97,36 @@ def main():
 
     for c in cases:
         c["delta_screen"] = round(c["baseline"] - c["distance_only"], 4)
-        c["apply"] = c["delta_screen"] < 0
+        c["apply"] = c["delta_screen"] < -MARGIN
         # delta_screen < 0 means the similarity branch is harmful standalone, so
         # suppressing it (as DBS does) is predicted to raise the fused score.
-        c["predicted_sign"] = 1 if c["apply"] else -1
+        # Inside the noise band the screen abstains and makes no directional call.
+        c["directional"] = abs(c["delta_screen"]) > MARGIN
+        if c["apply"]:
+            c["predicted_sign"] = 1
+        elif c["delta_screen"] > MARGIN:
+            c["predicted_sign"] = -1
+        else:
+            c["predicted_sign"] = 0
         c["near_zero"] = abs(c["effect"]) <= 0.0005
         c["sign_agrees"] = (bool(np.sign(c["effect"]) == np.sign(c["predicted_sign"]))
-                            if not c["near_zero"] else None)
+                            if c["directional"] and not c["near_zero"] else None)
 
-    decisive = [c for c in cases if not c["near_zero"]]
+    directional = [c for c in cases if c["directional"]]
+    decisive = [c for c in directional if not c["near_zero"]]
+    agree_dir = sum(1 for c in directional
+                    if np.sign(c["effect"]) == np.sign(c["predicted_sign"]))
     agree = sum(1 for c in decisive if c["sign_agrees"])
     n = len(cases)
-    k = sum(1 for c in cases if np.sign(c["effect"]) == np.sign(c["predicted_sign"]))
+    n_inf = sum(1 for c in cases if not c["near_zero"])
+
+    def sign_rule_sign(delta):
+        return 1 if delta < 0 else -1
+
+    sign_rule = [c for c in cases
+                 if np.sign(c["effect"]) == np.sign(sign_rule_sign(c["delta_screen"]))]
+    sign_rule_inf = [c for c in cases if not c["near_zero"]
+                     and np.sign(c["effect"]) == np.sign(sign_rule_sign(c["delta_screen"]))]
 
     deltas = np.array([c["delta_screen"] for c in cases])
     effects = np.array([c["effect"] for c in cases])
@@ -125,13 +150,21 @@ def main():
         "_meta": common.meta("python analysis/screen_test.py"),
         "cases": cases,
         "concordance": {
-            "all_cases": f"{k}/{n}",
+            "margin": MARGIN,
+            "directional_cases": f"{agree_dir}/{len(directional)}",
             "decisive_cases": f"{agree}/{len(decisive)}",
-            "near_zero_cases": [f"{c['host']}/{c['dataset']}" for c in cases
-                                if c["near_zero"]],
-            "p_two_sided_all": round(exact_binom_two_sided(k, n), 5),
+            "p_two_sided_directional": round(exact_binom_two_sided(agree_dir, len(directional)), 5),
             "p_two_sided_decisive": round(exact_binom_two_sided(agree, len(decisive)), 5),
-            "p_one_sided_all": round(0.5 ** n, 5),
+            "p_one_sided_directional": round(0.5 ** len(directional), 5),
+            "sign_rule_all_cases": f"{len(sign_rule)}/{n}",
+            "p_two_sided_sign_rule_all": round(exact_binom_two_sided(len(sign_rule), n), 5),
+            "sign_rule_informative_cases": f"{len(sign_rule_inf)}/{n_inf}",
+            "p_two_sided_sign_rule_informative": round(
+                exact_binom_two_sided(len(sign_rule_inf), n_inf), 5),
+            "noise_band_cases": [f"{c['host']}/{c['dataset']}" for c in cases
+                                 if not c["directional"]],
+            "near_zero_effect_cases": [f"{c['host']}/{c['dataset']}" for c in cases
+                                       if c["near_zero"]],
         },
         "spearman": {"rho": round(float(rho), 4), "p": round(float(p_rho), 4)},
         "sensitivity": sensitivity,
@@ -147,10 +180,16 @@ def main():
               f"{c['distance_only']:7.4f} {c['delta_screen']:+9.4f} "
               f"{str(c['apply']):>6} {c['effect']:+8.4f} "
               f"{str(c['sign_agrees']):>6}")
-    print(f"\nconcordance: all {k}/{n}, decisive {agree}/{len(decisive)}, "
-          f"near-zero {out['concordance']['near_zero_cases']}")
-    print(f"binomial p (two-sided, all {n}): {out['concordance']['p_two_sided_all']}; "
+    print(f"\nconcordance (margin {MARGIN}): directional {agree_dir}/{len(directional)}, "
+          f"decisive {agree}/{len(decisive)}, "
+          f"noise band {out['concordance']['noise_band_cases']}")
+    print(f"binomial p (two-sided): directional {len(directional)}: "
+          f"{out['concordance']['p_two_sided_directional']}; "
           f"decisive {len(decisive)}: {out['concordance']['p_two_sided_decisive']}")
+    print(f"sign rule without margin: {len(sign_rule)}/{n} "
+          f"(p={out['concordance']['p_two_sided_sign_rule_all']}), "
+          f"informative {len(sign_rule_inf)}/{n_inf} "
+          f"(p={out['concordance']['p_two_sided_sign_rule_informative']})")
     print(f"spearman rho={rho:.3f} (p={p_rho:.4f})")
     for s in sensitivity:
         print(f"margin {s['margin']:.3f}: applied={s['applied_cases']} "
