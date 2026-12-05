@@ -46,7 +46,7 @@ Machine-readable results are in [`results/results.jsonl`](results/results.jsonl)
 
 ### Cross-model transferability
 
-The same inference-time wrapper was applied to three additional detectors that use the same pre-extracted CLIP features. Because the sign of the effect differs across hosts, the calibration is **screened**: the similarity branch's signed marginal contribution is measured as `baseline - distance_only`, and the calibration is applied only when it is negative. Primary metrics are UCF-Crime AUC1 and XD-Violence AP2.
+The same inference-time wrapper was applied to three additional detectors that use the same pre-extracted CLIP features. The DSANet rows use the official released checkpoints, which reproduce the published 89.44 UCF-Crime AUC and 86.95 XD-Violence AP. Because the sign of the effect differs across hosts, the calibration is **screened**: the similarity branch's signed marginal contribution is measured as `baseline - distance_only`, and the calibration is applied only when it is negative. Primary metrics are UCF-Crime AUC1 and XD-Violence AP2.
 
 | Host model | Dataset | Baseline | Marginal | Decision | Reported | Delta |
 |---|---|---:|---:|---|---:|---:|
@@ -54,12 +54,12 @@ The same inference-time wrapper was applied to three additional detectors that u
 | VadCLIP (official) | XD-Violence | 0.8450 | -0.41 | apply | **0.8508** | +0.58 |
 | EDSS (in-house, unpublished) | UCF-Crime | 0.8616 | -0.11 | apply | **0.8618** | +0.02 |
 | EDSS (in-house, unpublished) | XD-Violence | 0.8396 | -0.45 | apply | **0.8450** | +0.54 |
-| [DSANet](https://github.com/lessiYin/DSANet) | UCF-Crime | 0.8770 | +0.29 | abstain | 0.8770 | 0.00 |
-| DSANet | XD-Violence | 0.8371 | +0.05 | abstain | 0.8371 | 0.00 |
+| [DSANet](https://github.com/lessiYin/DSANet) | UCF-Crime | 0.8944 | +0.32 | abstain | 0.8944 | 0.00 |
+| DSANet | XD-Violence | 0.8695 | -0.03 | apply | **0.8706** | +0.11 |
 | [REBA](https://github.com/ChengxiC/REBA-WSVAD) | UCF-Crime | 0.8769 | -0.02 | apply | **0.8772** | +0.03 |
 | REBA | XD-Violence | 0.8209 | -0.53 | apply | **0.8286** | +0.77 |
 
-The sign of the marginal contribution matches the sign of the calibrated effect in all eight host-dataset cases. On DSANet the screen abstains, so the host is left at its own baseline instead of losing 0.29 and 0.03 points; on REBA it applies and raises UCF-Crime AUC1 by 0.03 points and XD-Violence AP2 by 0.77 points. The screen does not make a negative host positive; it keeps the calibration from being applied where its premise fails. **Disclosure:** EDSS is unpublished work of the same authors; it is an internal replication, not independent external validation. Its implementation is public at https://github.com/SVIL2024/EDSS, and its checkpoints are not distributed with this release.
+The sign of the marginal contribution matches the sign of the calibrated effect in all eight host-dataset cases. On DSANet UCF-Crime the screen abstains, so the host is left at its own baseline instead of losing 0.31 points; on DSANet XD-Violence and REBA it applies and raises XD-Violence AP2 by 0.11 and 0.77 points respectively. The screen does not make a negative host positive; it keeps the calibration from being applied where its premise fails. **Disclosure:** EDSS is unpublished work of the same authors; it is an internal replication, not independent external validation. Its implementation is public at https://github.com/SVIL2024/EDSS, and its checkpoints are not distributed with this release.
 
 Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl`, `branch_dsanet.jsonl` and `branch_reba.jsonl`, plus `results/screen.json`):
 
@@ -69,16 +69,16 @@ Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl`, `branch_d
 | VadCLIP | XD AP2 | 0.8450 | 0.6272 | **0.8491** |
 | EDSS | UCF AUC1 | 0.8616 | 0.7989 | **0.8627** |
 | EDSS | XD AP2 | 0.8396 | 0.5804 | **0.8441** |
-| DSANet | UCF AUC1 | **0.8770** | 0.3063 | 0.8741 |
-| DSANet | XD AP2 | **0.8371** | 0.5863 | 0.8366 |
+| DSANet | UCF AUC1 | **0.8944** | 0.3849 | 0.8912 |
+| DSANet | XD AP2 | 0.8695 | 0.6575 | **0.8698** |
 | REBA | UCF AUC1 | 0.8769 | 0.7970 | **0.8771** |
 | REBA | XD AP2 | 0.8209 | 0.6584 | **0.8262** |
 
-The similarity branch is weak as a standalone scorer in every host. What differs is its marginal contribution inside the fused classifier: negative for VadCLIP, EDSS and REBA, positive for DSANet.
+The similarity branch is weak as a standalone scorer in every host. What differs is its marginal contribution inside the fused classifier: negative for VadCLIP, EDSS, REBA and DSANet XD-Violence, positive for DSANet UCF-Crime.
 
-The uniform-adjacency control replaces `A_s` by `1/T` with both branches active (values in `results/screen.json`). The primary metric moves by at most 0.01 points on VadCLIP and EDSS and by 0.08 on DSANet, so in every host tested the graph can be replaced by a uniform average with little change in the metric; what differs is whether that average is redundant (VadCLIP/EDSS) or load-bearing (DSANet). All four hosts concatenate the two branches before a linear layer, so the difference comes from the trained checkpoints, not from the fusion operation. The script that produced the uniform-adjacency values is not part of this release.
+The uniform-adjacency control replaces `A_s` by `1/T` with both branches active (values in `results/screen.json`). The primary metric moves by at most 0.01 points on VadCLIP and EDSS and by 0.02 on DSANet, so in every host tested the graph can be replaced by a uniform average with little change in the metric; what differs is whether that average is redundant (VadCLIP/EDSS) or load-bearing (DSANet). All four hosts concatenate the two branches before a linear layer, so the difference comes from the trained checkpoints, not from the fusion operation. The script that produced the uniform-adjacency values is not part of this release.
 
-Signed weights and kernel variants do not rescue DSANet: `w1 = -0.5 / -1 / -2` gives 0.8734 / 0.8728 / 0.8713, `w1 = 1.5 / 2` gives 0.8765 / 0.8741, and a scan over `tau1 in {0.5..8}` with `alpha = 0.5` never exceeds the 0.8770 baseline. This mechanism account is a hypothesis consistent with the isolation and uniform-adjacency results, not a causal proof.
+Signed weights and kernel variants do not rescue DSANet: `w1 = -0.5 / -1 / -2` gives 0.8909 / 0.8907 / 0.8898, `w1 = 1.5 / 2` gives 0.8937 / 0.8911, and a scan over `tau1 in {0.5..8}` with `alpha = 0.5` never exceeds the 0.8944 baseline. This mechanism account is a hypothesis consistent with the isolation and uniform-adjacency results, not a causal proof.
 
 ## Repository layout
 
@@ -104,6 +104,12 @@ GBC-VAD/
     branch_sign_dsanet.jsonl   # signed similarity-branch weight scan
     kernel_dsanet.jsonl        # distance-kernel scan
     adj_repair_dsanet.jsonl    # adjacency-repair (adj_temp) scan
+    branch_dsanet_official.jsonl       # DSANet official-weight branch isolation
+    transfer_dsanet_official.jsonl     # DSANet official-weight transfer check
+    transfer_dsanet_official_scan.jsonl # wider DSANet official-weight scan
+    branch_sign_dsanet_official.jsonl  # signed w1 scan, official weights
+    kernel_dsanet_official.jsonl       # decay-scale scan, official weights
+    uniform_dsanet_official.jsonl      # uniform-adjacency control, official weights
     transfer_reba.jsonl        # REBA transfer check
     transfer_reba_scan.jsonl   # wider REBA branch-weight scan
     branch_reba.jsonl          # REBA branch isolation
@@ -239,7 +245,7 @@ python -m gbc.model --dataset ucf --rho 0 0.2 0.5 1.0 --mode gate
 
 - This is a **diagnostic, training-free** method. It does not claim a new backbone or a learned module.
 - The calibration constants (`w1=0`, `w2=1.5`, `tau1=2.0`, `tau2=e`, `alpha=0.5`) were selected through diagnostic analysis on the public benchmarks. For an unbiased evaluation protocol, select them on a held-out validation split and evaluate the test set once.
-- The transfer check covers VadCLIP, EDSS, DSANet and REBA. GBC helps VadCLIP, EDSS and REBA; on DSANet the screen abstains and the host is left unchanged. It should be read as a calibration of the VadCLIP/EDSS-style dual-GCN path with an explicit applicability test, not as a universal plug-in.
+- The transfer check covers VadCLIP, EDSS, DSANet and REBA. GBC helps VadCLIP, EDSS, REBA and DSANet XD-Violence; on DSANet UCF-Crime the screen abstains and the host is left unchanged. It should be read as a calibration of the VadCLIP/EDSS-style dual-GCN path with an explicit applicability test, not as a universal plug-in.
 - Only the code is released. Dataset features, checkpoints, and third-party model code remain external inputs and are governed by their original providers.
 
 ## Attribution
