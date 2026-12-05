@@ -50,25 +50,49 @@
   {
     "host": "dsanet",
     "dataset": "ucf",
-    "baseline": 0.877,
-    "similarity_only": 0.3063,
-    "distance_only": 0.8741,
-    "uniform_similarity": 0.8778,
-    "gbc_fixed": 0.8741,
-    "marginal": 0.0029,
+    "baseline": 0.8944,
+    "similarity_only": 0.3849,
+    "distance_only": 0.8912,
+    "uniform_similarity": 0.8946,
+    "gbc_fixed": 0.8913,
+    "marginal": 0.0032,
     "decision": "abstain",
-    "reported": 0.877
+    "reported": 0.8944
   },
   {
     "host": "dsanet",
     "dataset": "xd",
-    "baseline": 0.8371,
-    "similarity_only": 0.5863,
-    "distance_only": 0.8366,
-    "uniform_similarity": 0.8371,
-    "gbc_fixed": 0.8366,
-    "marginal": 0.0005,
+    "baseline": 0.8695,
+    "similarity_only": 0.6575,
+    "distance_only": 0.8698,
+    "uniform_similarity": 0.8695,
+    "gbc_fixed": 0.8706,
+    "marginal": -0.0003,
     "decision": "abstain",
-    "reported": 0.8371
+    "reported": 0.8695
+  },
+  {
+    "host": "reba",
+    "dataset": "ucf",
+    "baseline": 0.8769,
+    "similarity_only": 0.797,
+    "distance_only": 0.8771,
+    "uniform_similarity": null,
+    "gbc_fixed": 0.8772,
+    "marginal": -0.0002,
+    "decision": "abstain",
+    "reported": 0.8769
+  },
+  {
+    "host": "reba",
+    "dataset": "xd",
+    "baseline": 0.8209,
+    "similarity_only": 0.6584,
+    "distance_only": 0.8262,
+    "uniform_similarity": null,
+    "gbc_fixed": 0.8286,
+    "marginal": -0.0053,
+    "decision": "apply",
+    "reported": 0.8286
   }
 ]
