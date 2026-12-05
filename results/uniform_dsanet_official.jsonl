@@ -1,0 +1,4 @@
+{"host": "dsanet", "dataset": "ucf", "arm": "baseline", "auc1": 0.8944, "ap1": 0.3742, "auc2": 0.8944, "ap2": 0.3742}
+{"host": "dsanet", "dataset": "ucf", "arm": "uniform", "auc1": 0.8946, "ap1": 0.3778, "auc2": 0.8946, "ap2": 0.3778}
+{"host": "dsanet", "dataset": "xd", "arm": "baseline", "auc1": 0.954, "ap1": 0.8695, "auc2": 0.954, "ap2": 0.8695}
+{"host": "dsanet", "dataset": "xd", "arm": "uniform", "auc1": 0.954, "ap1": 0.8695, "auc2": 0.954, "ap2": 0.8695}
