@@ -26,9 +26,9 @@ Our diagnosis shows that, at inference time, `x1` behaves as a near-uniform aver
 
 ![Method overview](figures/gbc_main_figure.png)
 
-*Main framework figure. Panel (a) follows the released inference path; panel (b) lists the two calibration operations and their exact identity checks.*
+*Main framework figure (Fig. 1 of the manuscript). (a) The frozen VadCLIP pipeline with the two calibrations; (b) the similarity adjacency `A_s` (official checkpoint, 20 UCF-Crime test videos) and the multi-scale distance graph `A_msdg`; (c) the applicability screen.*
 
-The implementation also retains the negative-control switches used in the manuscript (continuity-gated window attention, adjacency gating, higher-order graphs, row normalization, top-k sparsification). They are disabled by default. The figure source is in `figures/make_main_figure.py`.
+The implementation also retains the negative-control switches used in the manuscript (continuity-gated window attention, adjacency gating, higher-order graphs, row normalization, top-k sparsification). They are disabled by default. The framework figure is the manuscript's Fig. 1; its drawing source is not part of this repository.
 
 ## Reported results
 
@@ -85,8 +85,7 @@ GBC-VAD/
   requirements.txt
   .gitignore
   figures/
-    gbc_main_figure.svg/pdf/png
-    make_main_figure.py
+    gbc_main_figure.png        # framework figure (manuscript Fig. 1)
   results/
     results.jsonl              # VadCLIP three-arm reproduction
     bootstrap_ucf.json         # UCF-Crime paired bootstrap summary
