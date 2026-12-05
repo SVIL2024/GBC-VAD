@@ -46,7 +46,7 @@ Machine-readable results are in [`results/results.jsonl`](results/results.jsonl)
 
 ### Cross-model transferability
 
-The same inference-time wrapper was applied to three additional detectors that use the same pre-extracted CLIP features. The DSANet rows use the official released checkpoints, which reproduce the published 89.44 UCF-Crime AUC and 86.95 XD-Violence AP. Because the sign of the effect differs across hosts, the calibration is **screened**: the similarity branch's signed marginal contribution is measured as `baseline - distance_only`, and the calibration is applied only when it is negative. Primary metrics are UCF-Crime AUC1 and XD-Violence AP2.
+The same inference-time wrapper was applied to three additional detectors that use the same pre-extracted CLIP features. The DSANet rows use the official released checkpoints, which reproduce the published 89.44 UCF-Crime AUC and 86.95 XD-Violence AP. Because the sign of the effect differs across hosts, the calibration is **screened**: the similarity branch's signed marginal contribution is measured as `baseline - distance_only`, and the calibration is applied only when it is below `-0.001`; a contribution inside that noise band leaves the host unchanged. Primary metrics are UCF-Crime AUC1 and XD-Violence AP2.
 
 | Host model | Dataset | Baseline | Marginal | Decision | Reported | Delta |
 |---|---|---:|---:|---|---:|---:|
@@ -55,11 +55,11 @@ The same inference-time wrapper was applied to three additional detectors that u
 | EDSS (in-house, unpublished) | UCF-Crime | 0.8616 | -0.11 | apply | **0.8618** | +0.02 |
 | EDSS (in-house, unpublished) | XD-Violence | 0.8396 | -0.45 | apply | **0.8450** | +0.54 |
 | [DSANet](https://github.com/lessiYin/DSANet) | UCF-Crime | 0.8944 | +0.32 | abstain | 0.8944 | 0.00 |
-| DSANet | XD-Violence | 0.8695 | -0.03 | apply | **0.8706** | +0.11 |
-| [REBA](https://github.com/ChengxiC/REBA-WSVAD) | UCF-Crime | 0.8769 | -0.02 | apply | **0.8772** | +0.03 |
+| DSANet | XD-Violence | 0.8695 | -0.03 | abstain | 0.8695 | 0.00 |
+| [REBA](https://github.com/ChengxiC/REBA-WSVAD) | UCF-Crime | 0.8769 | -0.02 | abstain | 0.8769 | 0.00 |
 | REBA | XD-Violence | 0.8209 | -0.53 | apply | **0.8286** | +0.77 |
 
-The sign of the marginal contribution matches the sign of the calibrated effect in all eight host-dataset cases. On DSANet UCF-Crime the screen abstains, so the host is left at its own baseline instead of losing 0.31 points; on DSANet XD-Violence and REBA it applies and raises XD-Violence AP2 by 0.11 and 0.77 points respectively. The screen does not make a negative host positive; it keeps the calibration from being applied where its premise fails. **Disclosure:** EDSS is unpublished work of the same authors; it is an internal replication, not independent external validation. Its implementation is public at https://github.com/SVIL2024/EDSS, and its checkpoints are not distributed with this release.
+The sign of the marginal contribution matches the sign of the calibrated effect in all eight host-dataset cases. With the 0.001 margin the screen acts on five of the eight cases: it abstains on DSANet UCF-Crime, where the similarity branch helps and the fixed configuration would lose 0.31 points, and on DSANet XD-Violence and REBA UCF-Crime, where the marginal contribution is at noise level and the fixed configuration would have gained 0.11 and 0.03 points. The only published authorship-independent case the screen acts on is REBA XD-Violence, where it raises XD-Violence AP2 by 0.77 points. The screen does not make a negative host positive; it keeps the calibration from being applied where its premise fails or is undecided. **Disclosure:** EDSS is unpublished work of the same authors; it is an internal replication, not independent external validation. Its implementation is public at https://github.com/SVIL2024/EDSS, and its checkpoints are not distributed with this release.
 
 Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl`, `branch_dsanet.jsonl` and `branch_reba.jsonl`, plus `results/screen.json`):
 
@@ -74,7 +74,7 @@ Branch isolation (`--branch-ablation`, results in `branch_edss.jsonl`, `branch_d
 | REBA | UCF AUC1 | 0.8769 | 0.7970 | **0.8771** |
 | REBA | XD AP2 | 0.8209 | 0.6584 | **0.8262** |
 
-The similarity branch is weak as a standalone scorer in every host. What differs is its marginal contribution inside the fused classifier: negative for VadCLIP, EDSS, REBA and DSANet XD-Violence, positive for DSANet UCF-Crime.
+The similarity branch is weak as a standalone scorer in every host. What differs is its marginal contribution inside the fused classifier: negative for VadCLIP, EDSS and REBA XD-Violence, positive for DSANet UCF-Crime, and at noise level for DSANet XD-Violence and REBA UCF-Crime.
 
 The uniform-adjacency control replaces `A_s` by `1/T` with both branches active (values in `results/screen.json`). The primary metric moves by at most 0.01 points on VadCLIP and EDSS and by 0.02 on DSANet, so in every host tested the graph can be replaced by a uniform average with little change in the metric; what differs is whether that average is redundant (VadCLIP/EDSS) or load-bearing (DSANet). All four hosts concatenate the two branches before a linear layer, so the difference comes from the trained checkpoints, not from the fusion operation. The script that produced the uniform-adjacency values is not part of this release.
 
@@ -130,7 +130,7 @@ GBC-VAD/
     spectral.py               # spectral statistics of the three adjacencies
     theta_sweep.py            # similarity-threshold sweep
     category_breakdown.py     # per-category UCF-Crime breakdown
-    screen_test.py            # sign-concordance statistics of the screen
+    screen_test.py            # screen decision and sign-concordance statistics
     out/                      # their outputs, as reported in the manuscript
 ```
 
@@ -224,7 +224,7 @@ python analysis/category_breakdown.py --vadclip-root /path/to/VadCLIP-main
 python analysis/screen_test.py
 ```
 
-`spectral.py` measures the density, row entropy, far-lag mass, effective rank, Dirichlet energy and top eigenvalue share of the similarity, distance and calibrated adjacencies. `theta_sweep.py` repeats the adjacency statistics over the similarity threshold (`--adj-only`) and evaluates the baseline weighting at each threshold on the full test sets (`--full`). `category_breakdown.py` gives the per-category UCF-Crime AUC and AP. `screen_test.py` computes the sign-concordance statistics of the screen from the committed result files and needs no VadCLIP checkout. Each full test-set evaluation took about five minutes on CPU in our runs. The outputs behind the manuscript numbers are committed in `analysis/out/`.
+`spectral.py` measures the density, row entropy, far-lag mass, effective rank, Dirichlet energy and top eigenvalue share of the similarity, distance and calibrated adjacencies. `theta_sweep.py` repeats the adjacency statistics over the similarity threshold (`--adj-only`) and evaluates the baseline weighting at each threshold on the full test sets (`--full`). `category_breakdown.py` gives the per-category UCF-Crime AUC and AP. `screen_test.py` computes the screen decisions and their sign-concordance statistics from the committed result files and needs no VadCLIP checkout. Each full test-set evaluation took about five minutes on CPU in our runs. The outputs behind the manuscript numbers are committed in `analysis/out/`.
 
 ### Reproducibility status of the released hosts
 
@@ -245,7 +245,7 @@ python -m gbc.model --dataset ucf --rho 0 0.2 0.5 1.0 --mode gate
 
 - This is a **diagnostic, training-free** method. It does not claim a new backbone or a learned module.
 - The calibration constants (`w1=0`, `w2=1.5`, `tau1=2.0`, `tau2=e`, `alpha=0.5`) were selected through diagnostic analysis on the public benchmarks. For an unbiased evaluation protocol, select them on a held-out validation split and evaluate the test set once.
-- The transfer check covers VadCLIP, EDSS, DSANet and REBA. GBC helps VadCLIP, EDSS, REBA and DSANet XD-Violence; on DSANet UCF-Crime the screen abstains and the host is left unchanged. It should be read as a calibration of the VadCLIP/EDSS-style dual-GCN path with an explicit applicability test, not as a universal plug-in.
+- The transfer check covers VadCLIP, EDSS, DSANet and REBA. Under the screen the calibration is applied on VadCLIP, EDSS and REBA XD-Violence; DSANet and REBA UCF-Crime are left unchanged, because the similarity branch helps on DSANet UCF-Crime and its contribution is at noise level on the other two. It should be read as a calibration of the VadCLIP/EDSS-style dual-GCN path with an explicit applicability test, not as a universal plug-in.
 - Only the code is released. Dataset features, checkpoints, and third-party model code remain external inputs and are governed by their original providers.
 
 ## Attribution
